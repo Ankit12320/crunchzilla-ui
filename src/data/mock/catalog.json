@@ -36,13 +36,12 @@
       {
         "id": "500g",
         "label": "500g",
-        "price": 450,
-        "mrp": 499
+        "price": 600
       },
       {
         "id": "1kg",
         "label": "1kg Twin Pack",
-        "price": 825
+        "price": 1260
       }
     ]
   },

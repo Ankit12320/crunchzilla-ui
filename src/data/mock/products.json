@@ -2,7 +2,7 @@
   {
     "slug": "tilkut",
     "name": "Crunchzilla Tilkut",
-    "price": 450,
+    "price": 600,
     "subtitle": "Winter & Festival Specialty",
     "description": "Handmade with roasted sesame seeds and pure jaggery, a traditional Indian sweet perfect for festivals, snacks, and gifting. Soft, flaky, and melting in mouth.",
     "image": "tilkut",
@@ -11,8 +11,8 @@
     "rating": 4.9,
     "reviewCount": "1.2k+",
     "variants": [
-      { "id": "500g", "label": "500g", "price": 450 },
-      { "id": "1kg", "label": "1kg (Pack of 2)", "price": 825 }
+      { "id": "500g", "label": "500g", "price": 600 },
+      { "id": "1kg", "label": "1kg (Pack of 2)", "price": 1260 }
     ]
   },
   {
