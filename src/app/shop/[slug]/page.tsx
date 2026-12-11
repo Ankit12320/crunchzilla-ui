@@ -164,66 +164,66 @@ const SEO_PRODUCT_OVERRIDES: Record<
     ],
   },
   "peri-peri-makhana": {
-    title: "Buy Peri Peri Makhana Online | Spicy Roasted Flavoured Makhana Near Me - Crunchzilla",
+    title: "Buy Artisanal Roasted Makhana 5+ Online | 5+ HP Mithila Lotus Pops - Crunchzilla",
     description:
-      "Buy fiery Peri Peri Roasted Makhana online. Jumbo Mithila fox nuts seasoned with authentic African Bird's eye chilli, lime & spices. Zero palm oil, high protein, guilt-free crunch. Express delivery nearby in Bangalore & India.",
+      "Buy Artisanal Roasted Makhana 5+ (5-Suta, 17–19mm) online. Hand-graded Mithila fox nuts air-roasted in micro-batches with zero palm oil. Express delivery in Bangalore & pan-India.",
     extraKeywords: [
-      "Peri Peri Makhana",
-      "Buy Peri Peri Makhana online",
-      "Peri Peri Makhana near me",
-      "Flavoured Makhana online",
-      "Spicy Roasted Makhana",
-      "Peri Peri Fox Nuts",
-      "Healthy spicy snacks near me",
-      "Diet snacks Peri Peri Makhana",
+      "Artisanal Roasted Makhana 5+",
+      "Makhana 5+ HP",
+      "5 Suta Makhana online",
+      "Buy Roasted Makhana online",
+      "Mithila Makhana near me",
+      "Phool Makhana 5+ grade",
+      "Air roasted Makhana",
+      "Healthy roasted snacks near me",
     ],
     faqs: [
       {
-        question: "How spicy is Crunchzilla Peri Peri Makhana?",
+        question: "What size grade is Artisanal Roasted Makhana 5+?",
         answer:
-          "It delivers a zesty, medium-hot fiery kick from authentic African bird's eye chillies balanced with refreshing citrus tang and herbs. It is intensely craveable without setting your mouth on fire.",
+          "Our 5+ HP (5-Suta) Makhana consists of uniform 17–19mm hand-picked Mithila kernels, offering a light, crisp crunch ideal for everyday healthy snacking.",
       },
       {
-        question: "Does it contain artificial flavours or MSG?",
+        question: "Is this Makhana fried or roasted in palm oil?",
         answer:
-          "No. All seasoning comes from 100% natural dried herbs, real chilli, sun-dried lemon powder, and rock salt. We never use MSG or artificial food colourings.",
+          "No. Crunchzilla Artisanal Roasted Makhana 5+ is air-roasted in small batches with zero palm oil and zero artificial preservatives.",
       },
       {
-        question: "Is it suitable for late-night guilt-free snacking?",
+        question: "Is 5+ Makhana suitable for daily snacking and fasting?",
         answer:
-          "Yes. Unlike fried potato chips that cause bloating and lethargy, air-roasted Makhana is high in plant protein (14.5g/100g), cholesterol-free, and easy on digestion.",
+          "Yes. With 16g natural plant protein per 100g, zero cholesterol, and a low glycemic index, it is ideal for daily snacking, fitness diets, and fasting (vrat).",
       },
     ],
   },
   "mint-makhana": {
-    title: "Buy Mint Pudina Makhana Online | Cooling Roasted Flavoured Makhana Near Me - Crunchzilla",
+    title: "Buy Artisanal Roasted Makhana 4+ Online | 4+ HP Mithila Lotus Pops - Crunchzilla",
     description:
-      "Buy refreshing Mint Pudina Roasted Makhana online. Handpicked jumbo lotus seeds roasted with real sun-dried garden mint, black salt & cumin. Zero cholesterol, crisp & digestive. Express delivery in Bangalore & India.",
+      "Buy Artisanal Roasted Makhana 4+ (4-Suta, 14–16mm) online. Authentic Mithila lotus pops air-roasted with zero palm oil for daily snacking, fasting vrat & kheer. Express delivery in Bangalore & India.",
     extraKeywords: [
-      "Mint Makhana",
-      "Pudina Makhana",
-      "Buy Mint Makhana online",
-      "Mint Makhana near me",
-      "Pudina flavoured Fox Nuts",
-      "Flavoured Makhana online",
-      "Digestive roasted snacks near me",
-      "Crunchzilla Mint Makhana",
+      "Artisanal Roasted Makhana 4+",
+      "Makhana 4+ HP",
+      "4 Suta Makhana online",
+      "Buy Phool Makhana online",
+      "Makhana near me",
+      "Makhana for kheer and vrat",
+      "Mithila Fox Nuts",
+      "Crunchzilla Makhana 4+",
     ],
     faqs: [
       {
-        question: "What gives Crunchzilla Mint Makhana its natural aroma?",
+        question: "What size grade is Artisanal Roasted Makhana 4+?",
         answer:
-          "We use real sun-dried garden pudina (mint leaves) tossed with roasted cumin and Himalayan black salt, delivering an invigorating herbal flavour with proven digestive benefits.",
+          "Our 4+ HP (4-Suta) Makhana features consistent 14–16mm Mithila kernels—the traditional household grade ideal for daily snacking, fasting (vrat), curries, and makhana kheer.",
       },
       {
-        question: "Can kids and elders eat Mint Makhana?",
+        question: "Does Artisanal Roasted Makhana 4+ contain palm oil or preservatives?",
         answer:
-          "Yes. It has zero harsh heat and a soothing herbal crunch that children, fitness enthusiasts, and elders all enjoy.",
+          "No. It is 100% pure Mithila Phool Makhana, air-roasted in micro-batches with zero palm oil and zero preservatives.",
       },
       {
-        question: "What is the shelf life of flavoured Makhana?",
+        question: "What is the shelf life of Artisanal Roasted Makhana 4+?",
         answer:
-          "Packed in barrier-sealed pouches, our flavoured Makhanas stay crackling crisp for up to 6 months from packaging.",
+          "Packed in barrier-sealed pouches, our roasted Makhanas stay crackling crisp for up to 6 months when stored in an airtight container.",
       },
     ],
   },

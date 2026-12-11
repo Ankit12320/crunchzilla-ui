@@ -49,28 +49,28 @@ const PRODUCT_HERITAGE_INFO: Record<
     ingredients: "100% Jumbo Grade Lotus Seeds (Phool Makhana).",
   },
   "peri-peri-makhana": {
-    origin: "Mithila Lotus Belt & Gourmet Spice Blends",
+    origin: "Mithila Wetland Belt (Darbhanga & Madhubani), North Bihar",
     tradition:
-      "Handpicked 6+ HP jumbo Mithila fox nuts air-roasted in micro-batches with zero palm oil, seasoned with fiery African Bird's eye chilli, sun-dried lemon zest, and aromatic garden herbs.",
+      "Hand-graded 5+ HP (5-Suta, 17–19mm) Mithila lotus seeds harvested from pristine ponds and air-roasted in micro-batches with zero palm oil. Ideal for everyday guilt-free snacking.",
     nutrition: [
-      "14.5g natural plant protein per 100g",
-      "Zero trans fat and zero palm oil",
-      "Guilt-free spicy snacking alternative to fried crisps",
+      "16g natural plant protein per 100g",
+      "Low glycemic index, rich in magnesium and potassium",
+      "Zero trans fat, zero palm oil, and completely gluten-free",
     ],
-    storage: "Store in a cool, airtight pack to preserve maximum crunch. Shelf life: 6 months.",
-    ingredients: "Jumbo Lotus Seeds (Phool Makhana), Cold-Pressed Edible Oil, Peri Peri Spices (Chilli, Garlic, Lemon, Salt).",
+    storage: "Keep in a cool, airtight container to preserve crispness. Shelf life: 6 months.",
+    ingredients: "100% Grade 5+ HP Lotus Seeds (Phool Makhana).",
   },
   "mint-makhana": {
-    origin: "Mithila Lotus Belt & Traditional Herb Infusion",
+    origin: "Mithila Wetland Belt (Darbhanga & Madhubani), North Bihar",
     tradition:
-      "Artisanal roasted Mithila lotus seeds tossed gently with authentic sun-dried garden pudina (mint), Himalayan black salt, and roasted cumin for a soothing, digestive crunch.",
+      "Authentic 4+ HP (4-Suta, 14–16mm) Mithila lotus seeds air-roasted gently in small batches with zero palm oil. A versatile household staple for daily snacking, fasting (vrat), and makhana kheer.",
     nutrition: [
-      "15g clean plant protein per 100g",
-      "Digestive benefits from natural mint and roasted jeera",
-      "Zero cholesterol and cooling Ayurvedic properties",
+      "Naturally light plant protein and dietary fibre",
+      "Zero cholesterol, low glycemic index, and easy to digest",
+      "100% pure, preservative-free traditional Mithila harvest",
     ],
     storage: "Store in an airtight container away from moisture. Shelf life: 6 months.",
-    ingredients: "Jumbo Lotus Seeds (Phool Makhana), Cold-Pressed Edible Oil, Pudina Herb Powder, Black Salt, Cumin.",
+    ingredients: "100% Grade 4+ HP Lotus Seeds (Phool Makhana).",
   },
   "chana-sattu": {
     origin: "Traditional Wood-Fired Clay Ovens of Bihar",

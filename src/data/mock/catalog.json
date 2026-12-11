@@ -91,28 +91,28 @@
   },
   {
     "slug": "peri-peri-makhana",
-    "name": "Fiery Peri Peri Roasted Makhana",
+    "name": "Artisanal Roasted Makhana 5+",
     "category": "makhana",
-    "eyebrow": "Gourmet Flavoured Crunch",
-    "description": "Jumbo 6+ HP Mithila lotus seeds slow-roasted in micro-batches with zero palm oil, tossed with zesty African Bird's Eye chilli, tangy lime, and aromatic herbs.",
+    "eyebrow": "5-Suta Grade • Daily Superfood",
+    "description": "Premium 5+ HP Mithila lotus pops (17–19mm), slow-roasted in micro-batches with zero palm oil. Light, crisp, and rich in natural protein and minerals.",
     "image": "periPeriMakhana",
-    "imageAlt": "Crunchzilla Fiery Peri Peri Flavoured Roasted Makhana Fox Nuts",
+    "imageAlt": "Crunchzilla Artisanal Roasted Makhana 5+ HP Mithila foxnuts",
     "images": [
       "/images/products/makhana-packets-bowl.jpg",
       "/images/products/makhana.jpg",
       "/images/hero/makhana-hero-ai.jpg"
     ],
     "primaryBadge": {
-      "icon": "local_fire_department",
-      "label": "Spicy Zest",
-      "tone": "terracotta"
+      "icon": "eco",
+      "label": "5+ HP Grade",
+      "tone": "forest"
     },
     "secondaryBadge": {
-      "label": "Zero Palm Oil",
+      "label": "Mithila Origin",
       "tone": "cardamom"
     },
     "highlight": {
-      "left": "Fiery African Peri Peri",
+      "left": "5-Suta Hand Picked",
       "right": "16g Protein / 100g"
     },
     "rating": 4.9,
@@ -121,33 +121,25 @@
     "variantLabel": "Select Pack Size",
     "variants": [
       {
-        "id": "100g",
-        "label": "100g Pouch",
-        "price": 149,
-        "mrp": 179
-      },
-      {
         "id": "250g",
         "label": "250g Pack",
-        "price": 349,
-        "mrp": 399
+        "price": 425
       },
       {
         "id": "500g",
         "label": "500g Family Pack",
-        "price": 649,
-        "mrp": 749
+        "price": 700
       }
     ]
   },
   {
     "slug": "mint-makhana",
-    "name": "Refreshing Mint (Pudina) Makhana",
+    "name": "Artisanal Roasted Makhana 4+",
     "category": "makhana",
-    "eyebrow": "Herbal Gourmet Crunch",
-    "description": "Slow-roasted Mithila fox nuts infused with natural garden pudina (mint), black salt, and roasted cumin. Light, digestive, and extraordinarily refreshing.",
+    "eyebrow": "4-Suta Grade • Kitchen & Fasting",
+    "description": "Traditional 4+ HP Mithila lotus pops (14–16mm), air-roasted in micro-batches with zero palm oil. Ideal for daily snacking, fasting vrat, and makhana kheer.",
     "image": "mintMakhana",
-    "imageAlt": "Crunchzilla Refreshing Pudina Mint Flavoured Roasted Makhana Fox Nuts",
+    "imageAlt": "Crunchzilla Artisanal Roasted Makhana 4+ HP Mithila foxnuts",
     "images": [
       "/images/products/makhana.jpg",
       "/images/products/makhana-packets-bowl.jpg",
@@ -155,16 +147,16 @@
     ],
     "primaryBadge": {
       "icon": "eco",
-      "label": "Cooling Pudina",
-      "tone": "forest"
+      "label": "4+ HP Grade",
+      "tone": "terracotta"
     },
     "secondaryBadge": {
-      "label": "Air Roasted",
+      "label": "Mithila Origin",
       "tone": "cardamom"
     },
     "highlight": {
-      "left": "Fresh Sun-Dried Mint",
-      "right": "Zero Cholesterol"
+      "left": "4-Suta Grade",
+      "right": "Zero Palm Oil"
     },
     "rating": 4.9,
     "reviewCount": 74,
@@ -172,22 +164,14 @@
     "variantLabel": "Select Pack Size",
     "variants": [
       {
-        "id": "100g",
-        "label": "100g Pouch",
-        "price": 149,
-        "mrp": 179
-      },
-      {
         "id": "250g",
         "label": "250g Pack",
-        "price": 349,
-        "mrp": 399
+        "price": 425
       },
       {
         "id": "500g",
         "label": "500g Family Pack",
-        "price": 649,
-        "mrp": 749
+        "price": 700
       }
     ]
   },
