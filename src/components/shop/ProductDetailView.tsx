@@ -72,6 +72,19 @@ const PRODUCT_HERITAGE_INFO: Record<
     storage: "Store in an airtight container away from moisture. Shelf life: 6 months.",
     ingredients: "100% Grade 4+ HP Lotus Seeds (Phool Makhana).",
   },
+  "flavoured-makhana": {
+    origin: "Mithila Lotus Belt & Artisanal Spice Blends",
+    tradition:
+      "Hand-picked Mithila fox nuts air-roasted in small batches with zero palm oil, gently tumbled in 7 signature gourmet seasonings: Cream & Onion, Chatkara, Salt & Pepper, Peri Peri, Pudina, Tangy Cheese, and Mix Masala.",
+    nutrition: [
+      "Air-roasted crunch with zero palm oil and zero trans fat",
+      "Rich in plant protein, calcium, and minerals",
+      "Guilt-free gourmet snacking in convenient 90g boxes",
+    ],
+    storage: "Keep the box tightly closed in a cool, dry place. Shelf life: 6 months.",
+    ingredients:
+      "Roasted Lotus Seeds (Phool Makhana), Cold-Pressed Edible Oil, Natural Spice & Herb Seasonings (Cream & Onion / Chatkara / Salt & Pepper / Peri Peri / Pudina / Tangy Cheese / Mix Masala).",
+  },
   "chana-sattu": {
     origin: "Traditional Wood-Fired Clay Ovens of Bihar",
     tradition:
@@ -136,6 +149,10 @@ const DEFAULT_PRODUCT_GALLERIES: Record<string, string[]> = {
     "/images/products/makhana-packets-bowl.jpg",
     "/images/hero/makhana-chai.jpg",
   ],
+  "flavoured-makhana": [
+    "/images/products/flavoured-makhana-bowls.jpg",
+    "/images/products/flavoured-makhana-collection.jpg",
+  ],
 };
 
 export default function ProductDetailView({
@@ -187,6 +204,13 @@ export default function ProductDetailView({
         "Makhana foxnuts served alongside hot Indian spiced chai",
       ];
       return makhanaAlts[idx] ?? `${product.name} - View ${idx + 1}`;
+    }
+    if (slug === "flavoured-makhana") {
+      const flavouredAlts = [
+        fallback,
+        "Crunchzilla Flavoured Makhana 90g boxes in Pudina, Cream & Onion, Tangy Cheese, Peri Peri, Chatkara, and Salt & Pepper with tasting bowls",
+      ];
+      return flavouredAlts[idx] ?? `${product.name} - View ${idx + 1}`;
     }
     return `${product.name} - View ${idx + 1}`;
   };

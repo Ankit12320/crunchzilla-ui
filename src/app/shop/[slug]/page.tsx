@@ -228,6 +228,39 @@ const SEO_PRODUCT_OVERRIDES: Record<
       },
     ],
   },
+  "flavoured-makhana": {
+    title: "Buy Flavoured Makhana (90g Box) Online | 7 Gourmet Flavours - Crunchzilla",
+    description:
+      "Buy Crunchzilla Artisanal Flavoured Makhana (90g Box) in 7 delicious flavours: Cream & Onion, Chatkara, Salt & Pepper, Peri Peri, Pudina, Tangy Cheese & Mix Masala. Zero palm oil, air-roasted crunch.",
+    extraKeywords: [
+      "Flavoured Makhana",
+      "Buy Flavoured Makhana online",
+      "Cream and Onion Makhana",
+      "Chatkara Makhana",
+      "Salt and Pepper Makhana",
+      "Peri Peri Makhana",
+      "Pudina Makhana",
+      "Tangy Cheese Makhana",
+      "Mix Masala Makhana",
+    ],
+    faqs: [
+      {
+        question: "Which flavours are available in the 90g Flavoured Makhana Box?",
+        answer:
+          "Crunchzilla Flavoured Makhana (90g Box) is available in 7 signature flavours: Cream & Onion, Chatkara, Salt & Pepper, Peri Peri, Pudina, Tangy Cheese, and Mix Masala.",
+      },
+      {
+        question: "Are Crunchzilla Flavoured Makhanas fried in palm oil?",
+        answer:
+          "Never. All 7 flavours are air-roasted in small batches with zero palm oil and zero artificial preservatives.",
+      },
+      {
+        question: "How much does one 90g Flavoured Makhana Box cost?",
+        answer:
+          "Each 90g box in any of our 7 flavours is priced at ₹230, ready for express delivery in Bangalore and pan-India.",
+      },
+    ],
+  },
   "basmati-poha": {
     title: "Buy Basmati Poha Online | Thin Flattened Chura Near Me - Crunchzilla",
     description:

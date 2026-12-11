@@ -49,6 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "roasted-makhana",
       "peri-peri-makhana",
       "mint-makhana",
+      "flavoured-makhana",
     ].includes(product.slug);
 
     return {

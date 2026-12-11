@@ -43,6 +43,7 @@ export const SITE = {
     "Makhana 6+ HP",
     "Makhana 5+ HP",
     "Makhana 4+ HP",
+    "Flavoured Makhana",
     "Roasted Makhana Online",
     "Roasted Makhana Fox Nuts",
     "Katarni Chura Near Me",

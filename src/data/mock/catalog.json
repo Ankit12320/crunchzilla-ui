@@ -176,6 +176,73 @@
     ]
   },
   {
+    "slug": "flavoured-makhana",
+    "name": "Artisanal Flavoured Makhana (90g Box)",
+    "category": "makhana",
+    "eyebrow": "Gourmet Roasted Crunch",
+    "description": "Crunchy slow-roasted Mithila fox nuts tossed in 7 gourmet flavours with zero palm oil: Cream & Onion, Chatkara, Salt & Pepper, Peri Peri, Pudina, Tangy Cheese, and Mix Masala.",
+    "image": "flavouredMakhana",
+    "imageAlt": "Crunchzilla Flavoured Makhana 90g Box with 7 gourmet roasted flavours",
+    "images": [
+      "/images/products/flavoured-makhana-bowls.jpg",
+      "/images/products/flavoured-makhana-collection.jpg"
+    ],
+    "primaryBadge": {
+      "icon": "auto_awesome",
+      "label": "7 Flavours",
+      "tone": "amber"
+    },
+    "secondaryBadge": {
+      "label": "90g Box • Zero Palm Oil",
+      "tone": "cardamom"
+    },
+    "highlight": {
+      "left": "7 Gourmet Flavours",
+      "right": "90g Gift-Ready Box"
+    },
+    "rating": 4.9,
+    "reviewCount": 68,
+    "popularity": 95,
+    "variantLabel": "Select Flavour (90g Box)",
+    "variants": [
+      {
+        "id": "cream-onion-90g",
+        "label": "Cream & Onion",
+        "price": 230
+      },
+      {
+        "id": "chatkara-90g",
+        "label": "Chatkara",
+        "price": 230
+      },
+      {
+        "id": "salt-pepper-90g",
+        "label": "Salt & Pepper",
+        "price": 230
+      },
+      {
+        "id": "peri-peri-90g",
+        "label": "Peri Peri",
+        "price": 230
+      },
+      {
+        "id": "pudina-90g",
+        "label": "Pudina",
+        "price": 230
+      },
+      {
+        "id": "tangy-cheese-90g",
+        "label": "Tangy Cheese",
+        "price": 230
+      },
+      {
+        "id": "mix-masala-90g",
+        "label": "Mix Masala",
+        "price": 230
+      }
+    ]
+  },
+  {
     "slug": "chana-sattu",
     "name": "Pure Roasted Chana Sattu",
     "category": "sattu",
