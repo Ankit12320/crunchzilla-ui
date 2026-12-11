@@ -7,22 +7,26 @@ import Icon from "@/components/common/Icon";
 import ProductQuickViewModal from "@/components/shop/ProductQuickViewModal";
 import { IMAGES } from "@/constants/images";
 import { PRIMARY_BADGE_STYLES, SECONDARY_BADGE_STYLES } from "@/constants/shop";
-import { useAddToCart } from "@/hooks/use-add-to-cart";
-import { useCartStore } from "@/store/cart-store";
+import { useVariantSelection } from "@/hooks/use-variant-selection";
 import { cn } from "@/lib/utils";
-import { buildProductCardWhatsAppLink } from "@/lib/whatsapp";
 import type { CatalogProduct } from "@/types/catalog";
 
 export default function CatalogProductCard({ product }: { product: CatalogProduct }) {
-  const [variantId, setVariantId] = useState(product.variants[0].id);
   const [wishlisted, setWishlisted] = useState(false);
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
-  const addToCart = useAddToCart();
-  const items = useCartStore((s) => s.items);
 
-  const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
   const image = IMAGES.catalog[product.image];
-  const isInCart = items.some((i) => i.slug === product.slug && i.variantId === variant.id);
+  const {
+    isMultiSelect,
+    selectedIds,
+    selectedVariants,
+    primaryVariant: variant,
+    totalPrice,
+    isInCart,
+    toggleVariant,
+    handleAddToCart,
+    whatsappHref,
+  } = useVariantSelection(product, image);
 
   return (
     <>
@@ -144,27 +148,44 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
           </div>
 
           <div className="space-y-2">
-            <span className="block text-label-sm uppercase text-on-surface-variant">
-              {product.variantLabel}
-            </span>
-            <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={product.variantLabel}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="block text-label-sm uppercase text-on-surface-variant">
+                {product.variantLabel}
+              </span>
+              {isMultiSelect && (
+                <span className="text-[11px] font-semibold text-botanical-forest">
+                  {selectedVariants.length} selected
+                </span>
+              )}
+            </div>
+            <div
+              className="flex flex-wrap items-center gap-2"
+              role={isMultiSelect ? "group" : "radiogroup"}
+              aria-label={product.variantLabel}
+            >
               {product.variants.map((v) => {
-                const selected = v.id === variant.id;
+                const selected = selectedIds.includes(v.id);
                 return (
                   <button
                     key={v.id}
                     type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    onClick={() => setVariantId(v.id)}
+                    {...(isMultiSelect
+                      ? { "aria-pressed": selected }
+                      : { role: "radio", "aria-checked": selected })}
+                    onClick={() => toggleVariant(v.id)}
                     className={cn(
-                      "flex min-h-[42px] sm:min-h-[38px] items-center justify-center rounded-full px-3.5 py-2 text-label-sm transition-all active:scale-95 whitespace-nowrap",
+                      "flex min-h-[42px] sm:min-h-[38px] items-center justify-center gap-1 rounded-full px-3.5 py-2 text-label-sm transition-all active:scale-95 whitespace-nowrap",
                       selected
                         ? "bg-roasted-terracotta text-pure-parchment shadow-xs font-semibold"
                         : "bg-surface-container text-on-surface-variant hover:bg-surface-variant"
                     )}
                   >
-                    {v.label} {v.price ? `(₹${v.price})` : ""}
+                    {isMultiSelect && selected && (
+                      <Icon name="check" className="text-[14px] shrink-0" />
+                    )}
+                    <span>
+                      {v.label} {v.price ? `(₹${v.price})` : ""}
+                    </span>
                   </button>
                 );
               })}
@@ -174,29 +195,26 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
           {/* Action area */}
           <div className="-mx-5 -mb-5 space-y-3 rounded-b-2xl bg-surface-container-low/80 border-t border-amber-900/5 p-5">
             <div className="flex items-baseline justify-between">
-              <span className="text-label-sm font-medium text-on-surface-variant">Price</span>
+              <span className="text-label-sm font-medium text-on-surface-variant">
+                {isMultiSelect && selectedVariants.length > 1
+                  ? `Total (${selectedVariants.length} boxes)`
+                  : "Price"}
+              </span>
               <div className="flex items-baseline gap-2">
-                {variant.mrp && (
+                {!isMultiSelect && variant.mrp && (
                   <span className="text-label-sm text-on-surface-variant line-through">
                     ₹{variant.mrp}
                   </span>
                 )}
-                <span className="text-title-lg font-bold leading-none text-primary">₹{variant.price}</span>
+                <span className="text-title-lg font-bold leading-none text-primary">
+                  ₹{isMultiSelect ? totalPrice : variant.price}
+                </span>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
               <button
                 type="button"
-                onClick={() =>
-                  addToCart({
-                    slug: product.slug,
-                    name: product.name,
-                    price: variant.price,
-                    variantId: variant.id,
-                    variantLabel: variant.label,
-                    image: image,
-                  })
-                }
+                onClick={handleAddToCart}
                 className={cn(
                   "flex h-11 w-full items-center justify-center gap-1.5 rounded-full px-2 sm:px-3 text-label-sm font-bold text-pure-parchment shadow-sm transition-all active:scale-[0.98] whitespace-nowrap",
                   isInCart
@@ -208,11 +226,7 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
                 <span>{isInCart ? "In Cart" : "Add to Cart"}</span>
               </button>
               <a
-                href={buildProductCardWhatsAppLink({
-                  name: product.name,
-                  variantLabel: variant.label,
-                  price: variant.price,
-                })}
+                href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Order ${product.name} on WhatsApp`}

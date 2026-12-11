@@ -8,10 +8,8 @@ import CatalogProductCard from "@/components/shop/CatalogProductCard";
 import { IMAGES } from "@/constants/images";
 import { PRIMARY_BADGE_STYLES, SECONDARY_BADGE_STYLES } from "@/constants/shop";
 import { SITE } from "@/constants/site";
-import { useAddToCart } from "@/hooks/use-add-to-cart";
-import { useCartStore } from "@/store/cart-store";
+import { useVariantSelection } from "@/hooks/use-variant-selection";
 import { cn } from "@/lib/utils";
-import { buildProductCardWhatsAppLink } from "@/lib/whatsapp";
 import type { CatalogProduct } from "@/types/catalog";
 
 const PRODUCT_HERITAGE_INFO: Record<
@@ -162,15 +160,9 @@ export default function ProductDetailView({
   product: CatalogProduct;
   relatedProducts: CatalogProduct[];
 }) {
-  const [variantId, setVariantId] = useState(product.variants[0].id);
   const [activeTab, setActiveTab] = useState<"heritage" | "nutrition" | "delivery">("heritage");
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const touchStartX = useRef<number | null>(null);
-  const addToCart = useAddToCart();
-  const items = useCartStore((s) => s.items);
-
-  const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
-  const isInCart = items.some((i) => i.slug === product.slug && i.variantId === variant.id);
   const heritage = PRODUCT_HERITAGE_INFO[product.slug] ?? {
     origin: "Bihar, India",
     tradition: product.description,
@@ -219,6 +211,18 @@ export default function ProductDetailView({
     src,
     alt: getProductImageAlt(product.slug, idx, product.imageAlt),
   }));
+
+  const {
+    isMultiSelect,
+    selectedIds,
+    selectedVariants,
+    primaryVariant: variant,
+    totalPrice,
+    isInCart,
+    toggleVariant,
+    handleAddToCart,
+    whatsappHref,
+  } = useVariantSelection(product, galleryImages[0].src);
 
   const currentImage = galleryImages[selectedImageIndex] ?? galleryImages[0];
 
@@ -443,48 +447,61 @@ export default function ProductDetailView({
 
             {/* Variant Selector */}
             <div className="space-y-3 rounded-2xl bg-pure-parchment p-5 sm:p-6 shadow-premium-sm border border-amber-900/10">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-label-md font-bold uppercase tracking-wider text-on-surface">
                   {product.variantLabel}
                 </span>
                 <span className="text-label-sm text-botanical-forest font-semibold">
-                  ✓ Fresh Batch In Stock
+                  {isMultiSelect
+                    ? `Multi-select • ${selectedVariants.length} selected`
+                    : "✓ Fresh Batch In Stock"}
                 </span>
               </div>
 
               <div
                 className="flex flex-wrap items-center gap-2.5"
-                role="radiogroup"
+                role={isMultiSelect ? "group" : "radiogroup"}
                 aria-label={product.variantLabel}
               >
                 {product.variants.map((v) => {
-                  const selected = v.id === variant.id;
+                  const selected = selectedIds.includes(v.id);
                   return (
                     <button
                       key={v.id}
                       type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() => setVariantId(v.id)}
+                      {...(isMultiSelect
+                        ? { "aria-pressed": selected }
+                        : { role: "radio", "aria-checked": selected })}
+                      onClick={() => toggleVariant(v.id)}
                       className={cn(
-                        "flex min-h-[44px] items-center justify-center rounded-full px-5 py-2 text-label-md font-semibold transition-all active:scale-95 whitespace-nowrap",
+                        "flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-5 py-2 text-label-md font-semibold transition-all active:scale-95 whitespace-nowrap",
                         selected
                           ? "bg-roasted-terracotta text-pure-parchment shadow-md ring-2 ring-roasted-terracotta ring-offset-2"
                           : "bg-surface-container text-on-surface-variant hover:bg-surface-variant"
                       )}
                     >
-                      {v.label} — ₹{v.price}
+                      {isMultiSelect && selected && (
+                        <Icon name="check" className="text-[16px] shrink-0" />
+                      )}
+                      <span>
+                        {v.label} — ₹{v.price}
+                      </span>
                     </button>
                   );
                 })}
               </div>
 
               {/* Price display */}
-              <div className="pt-2 flex items-baseline gap-3">
+              <div className="pt-2 flex flex-wrap items-baseline gap-3">
                 <span className="font-display text-display-mobile font-bold text-primary md:text-display-sm">
-                  ₹{variant.price}
+                  ₹{isMultiSelect ? totalPrice : variant.price}
                 </span>
-                {variant.mrp && (
+                {isMultiSelect && selectedVariants.length > 1 && (
+                  <span className="rounded-full bg-golden-sand/80 px-2.5 py-0.5 text-label-xs font-bold text-primary">
+                    {selectedVariants.length} boxes selected
+                  </span>
+                )}
+                {!isMultiSelect && variant.mrp && (
                   <>
                     <span className="text-title-md text-on-surface-variant line-through">
                       ₹{variant.mrp}
@@ -504,16 +521,7 @@ export default function ProductDetailView({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
               <button
                 type="button"
-                onClick={() =>
-                  addToCart({
-                    slug: product.slug,
-                    name: product.name,
-                    price: variant.price,
-                    variantId: variant.id,
-                    variantLabel: variant.label,
-                    image: galleryImages[0].src,
-                  })
-                }
+                onClick={handleAddToCart}
                 className={cn(
                   "flex h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-label-lg font-bold text-pure-parchment shadow-md transition-all active:scale-[0.98] whitespace-nowrap",
                   isInCart
@@ -526,11 +534,7 @@ export default function ProductDetailView({
               </button>
 
               <a
-                href={buildProductCardWhatsAppLink({
-                  name: product.name,
-                  variantLabel: variant.label,
-                  price: variant.price,
-                })}
+                href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Order ${product.name} directly on WhatsApp`}

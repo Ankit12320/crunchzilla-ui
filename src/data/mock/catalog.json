@@ -203,7 +203,8 @@
     "rating": 4.9,
     "reviewCount": 68,
     "popularity": 95,
-    "variantLabel": "Select Flavour (90g Box)",
+    "variantLabel": "Select Flavours (90g Box)",
+    "multiSelectVariants": true,
     "variants": [
       {
         "id": "cream-onion-90g",

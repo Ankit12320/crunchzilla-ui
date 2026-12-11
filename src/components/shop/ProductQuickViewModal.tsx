@@ -1,14 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Icon from "@/components/common/Icon";
 import { IMAGES } from "@/constants/images";
-import { SITE } from "@/constants/site";
-import { useAddToCart } from "@/hooks/use-add-to-cart";
-import { useCartStore } from "@/store/cart-store";
-import { whatsappLink } from "@/lib/whatsapp";
+import { useVariantSelection } from "@/hooks/use-variant-selection";
 import { cn } from "@/lib/utils";
 import type { CatalogProduct } from "@/types/catalog";
 
@@ -23,39 +19,25 @@ export default function ProductQuickViewModal({
   isOpen,
   onClose,
 }: ProductQuickViewModalProps) {
-  const [selectedVariantId, setSelectedVariantId] = useState<string>("");
-  const addToCart = useAddToCart();
-  const cartItems = useCartStore((s) => s.items);
+  const imageSrc = product ? IMAGES.catalog[product.image] : "";
+  const {
+    isMultiSelect,
+    selectedIds,
+    selectedVariants,
+    primaryVariant: activeVariant,
+    totalPrice,
+    isInCart,
+    toggleVariant,
+    handleAddToCart,
+    whatsappHref,
+  } = useVariantSelection(product, imageSrc);
 
-  if (!isOpen || !product) return null;
-
-  const activeVariantId = selectedVariantId || product.variants[0]?.id;
-  const activeVariant =
-    product.variants.find((v) => v.id === activeVariantId) ||
-    product.variants[0];
-
-  const imageSrc = IMAGES.catalog[product.image];
-  const isInCart = cartItems.some(
-    (i) => i.slug === product.slug && i.variantId === activeVariant.id
-  );
+  if (!isOpen || !product || !activeVariant) return null;
 
   const savings =
-    activeVariant.mrp && activeVariant.mrp > activeVariant.price
+    !isMultiSelect && activeVariant.mrp && activeVariant.mrp > activeVariant.price
       ? activeVariant.mrp - activeVariant.price
       : 0;
-
-  const handleAddToCart = () => {
-    addToCart({
-      slug: product.slug,
-      name: product.name,
-      price: activeVariant.price,
-      variantId: activeVariant.id,
-      variantLabel: activeVariant.label,
-      image: imageSrc,
-    });
-  };
-
-  const whatsappMessage = `Hi ${SITE.name}, I would like to order ${product.name} (${activeVariant.label}) for Rs. ${activeVariant.price}.`;
 
   return (
     <div
@@ -156,9 +138,14 @@ export default function ProductQuickViewModal({
               <div className="flex items-baseline justify-between">
                 <div className="flex items-baseline gap-2">
                   <span className="font-display text-headline-md font-bold text-primary">
-                    ₹{activeVariant.price}
+                    ₹{isMultiSelect ? totalPrice : activeVariant.price}
                   </span>
-                  {activeVariant.mrp && activeVariant.mrp > activeVariant.price && (
+                  {isMultiSelect && selectedVariants.length > 1 && (
+                    <span className="text-label-xs font-semibold text-on-surface-variant">
+                      ({selectedVariants.length} selected)
+                    </span>
+                  )}
+                  {!isMultiSelect && activeVariant.mrp && activeVariant.mrp > activeVariant.price && (
                     <span className="text-body-md text-on-surface-variant line-through">
                       ₹{activeVariant.mrp}
                     </span>
@@ -174,27 +161,44 @@ export default function ProductQuickViewModal({
 
               {/* Variant Selector */}
               <div>
-                <span className="text-label-xs font-semibold uppercase tracking-wider text-on-surface-variant block mb-1.5">
-                  {product.variantLabel || "Select Size"}:
-                </span>
-                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Select size">
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <span className="text-label-xs font-semibold uppercase tracking-wider text-on-surface-variant block">
+                    {product.variantLabel || "Select Size"}:
+                  </span>
+                  {isMultiSelect && (
+                    <span className="text-[11px] font-semibold text-botanical-forest">
+                      Multi-select ({selectedVariants.length})
+                    </span>
+                  )}
+                </div>
+                <div
+                  className="flex flex-wrap gap-2"
+                  role={isMultiSelect ? "group" : "radiogroup"}
+                  aria-label={product.variantLabel || "Select size"}
+                >
                   {product.variants.map((v) => {
-                    const isSelected = v.id === activeVariant.id;
+                    const isSelected = selectedIds.includes(v.id);
                     return (
                       <button
                         key={v.id}
                         type="button"
-                        role="radio"
-                        aria-checked={isSelected}
-                        onClick={() => setSelectedVariantId(v.id)}
+                        {...(isMultiSelect
+                          ? { "aria-pressed": isSelected }
+                          : { role: "radio", "aria-checked": isSelected })}
+                        onClick={() => toggleVariant(v.id)}
                         className={cn(
-                          "min-h-[40px] px-3.5 py-1.5 rounded-full text-label-xs font-medium transition-all active:scale-95",
+                          "inline-flex min-h-[40px] items-center gap-1 px-3.5 py-1.5 rounded-full text-label-xs font-medium transition-all active:scale-95",
                           isSelected
                             ? "bg-primary font-bold text-pure-parchment shadow-xs"
                             : "bg-surface-container text-on-surface hover:bg-surface-container-high"
                         )}
                       >
-                        {v.label} • ₹{v.price}
+                        {isMultiSelect && isSelected && (
+                          <Icon name="check" className="text-[13px] shrink-0" />
+                        )}
+                        <span>
+                          {v.label} • ₹{v.price}
+                        </span>
                       </button>
                     );
                   })}
@@ -218,7 +222,7 @@ export default function ProductQuickViewModal({
                 </button>
 
                 <a
-                  href={whatsappLink(whatsappMessage)}
+                  href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-whatsapp-emerald px-4 py-2.5 text-title-sm font-bold text-pure-parchment shadow-premium-sm transition-all hover:bg-secondary hover:shadow-premium-hover active:scale-95"

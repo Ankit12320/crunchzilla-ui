@@ -34,6 +34,8 @@ export interface CatalogProduct {
   /** 0–100, used by "Bestsellers First" sort */
   popularity: number;
   variantLabel: string;
+  /** When true, multiple variants (e.g. flavours) can be selected together */
+  multiSelectVariants?: boolean;
   variants: CatalogVariant[];
 }
 
