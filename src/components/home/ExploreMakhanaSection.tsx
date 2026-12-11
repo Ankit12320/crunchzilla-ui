@@ -38,7 +38,7 @@ const MAKHANA_GRADES: MakhanaGrade[] = [
   {
     id: "grade-6hp",
     slug: "roasted-makhana",
-    title: "Super Premium Makhana (6+ HP)",
+    title: "Artisanal Super Premium Makhana 6+ HP",
     gradeBadge: "Jumbo 6+ HP",
     badgeTone: "amber",
     subtitle: "6-Suta Hand Picked • Top Tier Snacking",
@@ -69,8 +69,8 @@ const MAKHANA_GRADES: MakhanaGrade[] = [
   },
   {
     id: "grade-5hp",
-    slug: "roasted-makhana",
-    title: "Premium Makhana (5+ HP)",
+    slug: "peri-peri-makhana",
+    title: "Artisanal Premium Makhana 5+ HP",
     gradeBadge: "Premium 5+ HP",
     badgeTone: "forest",
     subtitle: "5-Suta • Daily Roasted Superfood",
@@ -101,8 +101,8 @@ const MAKHANA_GRADES: MakhanaGrade[] = [
   },
   {
     id: "grade-4hp",
-    slug: "roasted-makhana",
-    title: "Normal Makhana (4+ HP)",
+    slug: "mint-makhana",
+    title: "Artisanal Normal Makhana 4+ HP",
     gradeBadge: "Normal 4+ HP",
     badgeTone: "terracotta",
     subtitle: "4-Suta • Kitchen & Fasting Grade",

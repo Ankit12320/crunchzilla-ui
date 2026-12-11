@@ -47,12 +47,12 @@
   },
   {
     "slug": "roasted-makhana",
-    "name": "Artisanal Roasted Makhana",
+    "name": "Artisanal Super Premium Makhana 6+ HP",
     "category": "makhana",
     "eyebrow": "Gluten-Free Crisp",
     "description": "Naturally hand-harvested lotus pops, roasted in micro-batches with zero palm oil. Fluffy, exceptionally crunchy, and mineral rich.",
     "image": "makhana",
-    "imageAlt": "Crunchzilla artisanal golden roasted Makhana foxnuts",
+    "imageAlt": "Crunchzilla Artisanal Super Premium Makhana 6+ HP foxnuts",
     "images": [
       "/images/products/makhana.jpg",
       "/images/products/makhana-packets-bowl.jpg",
@@ -91,12 +91,12 @@
   },
   {
     "slug": "peri-peri-makhana",
-    "name": "Artisanal Roasted Makhana 5+",
+    "name": "Artisanal Premium Makhana 5+ HP",
     "category": "makhana",
     "eyebrow": "5-Suta Grade • Daily Superfood",
     "description": "Premium 5+ HP Mithila lotus pops (17–19mm), slow-roasted in micro-batches with zero palm oil. Light, crisp, and rich in natural protein and minerals.",
     "image": "periPeriMakhana",
-    "imageAlt": "Crunchzilla Artisanal Roasted Makhana 5+ HP Mithila foxnuts",
+    "imageAlt": "Crunchzilla Artisanal Premium Makhana 5+ HP Mithila foxnuts",
     "images": [
       "/images/products/makhana-packets-bowl.jpg",
       "/images/products/makhana.jpg",
@@ -134,12 +134,12 @@
   },
   {
     "slug": "mint-makhana",
-    "name": "Artisanal Roasted Makhana 4+",
+    "name": "Artisanal Normal Makhana 4+ HP",
     "category": "makhana",
     "eyebrow": "4-Suta Grade • Kitchen & Fasting",
     "description": "Traditional 4+ HP Mithila lotus pops (14–16mm), air-roasted in micro-batches with zero palm oil. Ideal for daily snacking, fasting vrat, and makhana kheer.",
     "image": "mintMakhana",
-    "imageAlt": "Crunchzilla Artisanal Roasted Makhana 4+ HP Mithila foxnuts",
+    "imageAlt": "Crunchzilla Artisanal Normal Makhana 4+ HP Mithila foxnuts",
     "images": [
       "/images/products/makhana.jpg",
       "/images/products/makhana-packets-bowl.jpg",

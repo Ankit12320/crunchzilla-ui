@@ -84,9 +84,9 @@ export default async function Home() {
       <main className="relative flex w-full flex-col bg-surface">
         <CrackerAnimation />
         <TrustRibbon />
+        <HeroSection />
         <MakhanaHeroSection />
         <ExploreMakhanaSection />
-        <HeroSection />
         <PillarsSection />
         <BestsellersSection products={products} />
         <MakhanaSpotlight />

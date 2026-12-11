@@ -42,12 +42,12 @@ export default function MakhanaHeroSection() {
             </span>
           </div>
 
-          <h1
+          <h2
             style={{ animationDelay: "200ms" }}
             className="font-display text-display-mobile sm:text-headline-lg md:text-display font-bold tracking-tight text-primary animate-window-card"
           >
             Artisanal Mithila Makhana
-          </h1>
+          </h2>
 
           <p
             style={{ animationDelay: "300ms" }}

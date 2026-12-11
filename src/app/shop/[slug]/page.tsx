@@ -132,10 +132,11 @@ const SEO_PRODUCT_OVERRIDES: Record<
     ],
   },
   "roasted-makhana": {
-    title: "Buy Artisanal Mithila Makhana Online | Jumbo 6+ HP Lotus Pops Near Me - Crunchzilla",
+    title: "Buy Artisanal Super Premium Makhana 6+ HP Online | Jumbo Lotus Pops Near Me - Crunchzilla",
     description:
-      "Buy hand-harvested jumbo Mithila Phool Makhana slow-roasted in micro-batches with zero palm oil. Fluffy, snow-white, 16g plant protein superfood. Express 1-hour delivery in Bangalore and shipping across India.",
+      "Buy Artisanal Super Premium Makhana 6+ HP slow-roasted in micro-batches with zero palm oil. Fluffy, snow-white, 16g plant protein superfood. Express 1-hour delivery in Bangalore and shipping across India.",
     extraKeywords: [
+      "Artisanal Super Premium Makhana 6+ HP",
       "Makhana near me",
       "Makhana nearby",
       "Buy Makhana online",
@@ -147,7 +148,7 @@ const SEO_PRODUCT_OVERRIDES: Record<
     ],
     faqs: [
       {
-        question: "What size grade is Crunchzilla Makhana?",
+        question: "What size grade is Artisanal Super Premium Makhana 6+ HP?",
         answer:
           "We sort and grade exclusively for Jumbo 6+ Hand-Picked (HP) kernels (>18mm diameter), guaranteeing fluffy, cloud-soft crunch with zero hard unpopped shells.",
       },
@@ -164,11 +165,11 @@ const SEO_PRODUCT_OVERRIDES: Record<
     ],
   },
   "peri-peri-makhana": {
-    title: "Buy Artisanal Roasted Makhana 5+ Online | 5+ HP Mithila Lotus Pops - Crunchzilla",
+    title: "Buy Artisanal Premium Makhana 5+ HP Online | Mithila Lotus Pops - Crunchzilla",
     description:
-      "Buy Artisanal Roasted Makhana 5+ (5-Suta, 17–19mm) online. Hand-graded Mithila fox nuts air-roasted in micro-batches with zero palm oil. Express delivery in Bangalore & pan-India.",
+      "Buy Artisanal Premium Makhana 5+ HP (5-Suta, 17–19mm) online. Hand-graded Mithila fox nuts air-roasted in micro-batches with zero palm oil. Express delivery in Bangalore & pan-India.",
     extraKeywords: [
-      "Artisanal Roasted Makhana 5+",
+      "Artisanal Premium Makhana 5+ HP",
       "Makhana 5+ HP",
       "5 Suta Makhana online",
       "Buy Roasted Makhana online",
@@ -179,49 +180,49 @@ const SEO_PRODUCT_OVERRIDES: Record<
     ],
     faqs: [
       {
-        question: "What size grade is Artisanal Roasted Makhana 5+?",
+        question: "What size grade is Artisanal Premium Makhana 5+ HP?",
         answer:
           "Our 5+ HP (5-Suta) Makhana consists of uniform 17–19mm hand-picked Mithila kernels, offering a light, crisp crunch ideal for everyday healthy snacking.",
       },
       {
         question: "Is this Makhana fried or roasted in palm oil?",
         answer:
-          "No. Crunchzilla Artisanal Roasted Makhana 5+ is air-roasted in small batches with zero palm oil and zero artificial preservatives.",
+          "No. Crunchzilla Artisanal Premium Makhana 5+ HP is air-roasted in small batches with zero palm oil and zero artificial preservatives.",
       },
       {
-        question: "Is 5+ Makhana suitable for daily snacking and fasting?",
+        question: "Is 5+ HP Makhana suitable for daily snacking and fasting?",
         answer:
           "Yes. With 16g natural plant protein per 100g, zero cholesterol, and a low glycemic index, it is ideal for daily snacking, fitness diets, and fasting (vrat).",
       },
     ],
   },
   "mint-makhana": {
-    title: "Buy Artisanal Roasted Makhana 4+ Online | 4+ HP Mithila Lotus Pops - Crunchzilla",
+    title: "Buy Artisanal Normal Makhana 4+ HP Online | Mithila Lotus Pops - Crunchzilla",
     description:
-      "Buy Artisanal Roasted Makhana 4+ (4-Suta, 14–16mm) online. Authentic Mithila lotus pops air-roasted with zero palm oil for daily snacking, fasting vrat & kheer. Express delivery in Bangalore & India.",
+      "Buy Artisanal Normal Makhana 4+ HP (4-Suta, 14–16mm) online. Authentic Mithila lotus pops air-roasted with zero palm oil for daily snacking, fasting vrat & kheer. Express delivery in Bangalore & India.",
     extraKeywords: [
-      "Artisanal Roasted Makhana 4+",
+      "Artisanal Normal Makhana 4+ HP",
       "Makhana 4+ HP",
       "4 Suta Makhana online",
       "Buy Phool Makhana online",
       "Makhana near me",
       "Makhana for kheer and vrat",
       "Mithila Fox Nuts",
-      "Crunchzilla Makhana 4+",
+      "Crunchzilla Makhana 4+ HP",
     ],
     faqs: [
       {
-        question: "What size grade is Artisanal Roasted Makhana 4+?",
+        question: "What size grade is Artisanal Normal Makhana 4+ HP?",
         answer:
           "Our 4+ HP (4-Suta) Makhana features consistent 14–16mm Mithila kernels—the traditional household grade ideal for daily snacking, fasting (vrat), curries, and makhana kheer.",
       },
       {
-        question: "Does Artisanal Roasted Makhana 4+ contain palm oil or preservatives?",
+        question: "Does Artisanal Normal Makhana 4+ HP contain palm oil or preservatives?",
         answer:
           "No. It is 100% pure Mithila Phool Makhana, air-roasted in micro-batches with zero palm oil and zero preservatives.",
       },
       {
-        question: "What is the shelf life of Artisanal Roasted Makhana 4+?",
+        question: "What is the shelf life of Artisanal Normal Makhana 4+ HP?",
         answer:
           "Packed in barrier-sealed pouches, our roasted Makhanas stay crackling crisp for up to 6 months when stored in an airtight container.",
       },

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import Icon from "@/components/common/Icon";
 import {
   HERO_CUSTOMER_INITIALS,
@@ -107,13 +108,17 @@ export default function HeroSection() {
           <div className="pointer-events-none absolute -bottom-8 -left-8 h-60 w-60 rounded-full bg-secondary/10 blur-2xl" />
 
           <div className="relative w-full max-w-lg">
-            <div className="group relative overflow-hidden rounded-2xl bg-pure-parchment p-3 shadow-premium-lg border border-amber-900/10 transition-all duration-500 hover:shadow-premium-hover">
+            <Link
+              href="/shop/gaya-tilkut"
+              aria-label="View Gaya Tilkut (Handmade Gud) product details"
+              className="group relative block overflow-hidden rounded-2xl bg-pure-parchment p-3 shadow-premium-lg border border-amber-900/10 transition-all duration-500 hover:shadow-premium-hover"
+            >
               <div className="relative h-80 w-full overflow-hidden rounded-xl sm:h-96">
                 <Image
                   src={IMAGES.hero.tilkut}
-                  alt="Crunchzilla authentic handmade Tilkut presented in clay serveware"
+                  alt="Crunchzilla authentic handmade Gaya Tilkut presented in clay serveware"
                   fill
-                  loading="lazy"
+                  preload
                   unoptimized
                   sizes="(min-width: 1024px) 512px, 100vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
@@ -123,7 +128,21 @@ export default function HeroSection() {
                 <Icon name="eco" className="text-[16px]" />
                 100% Homemade Taste
               </div>
-            </div>
+              <div className="mt-2.5 flex items-center justify-between gap-2 px-1.5 pb-0.5">
+                <div className="min-w-0">
+                  <p className="truncate text-title-sm font-bold text-primary">
+                    Gaya Tilkut (Handmade Gud)
+                  </p>
+                  <p className="text-label-xs text-on-surface-variant">
+                    500g ₹600 • 1kg ₹1260
+                  </p>
+                </div>
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-roasted-terracotta px-3 py-1 text-label-xs font-bold text-pure-parchment transition-colors group-hover:bg-primary">
+                  View
+                  <Icon name="arrow_forward" className="text-[14px]" />
+                </span>
+              </div>
+            </Link>
 
             {/* Overlapping Makhana card */}
             <div className="absolute top-[42%] -left-6 hidden w-48 -translate-y-1/2 rounded-2xl bg-pure-parchment p-2.5 shadow-premium-md border border-amber-900/10 sm:-left-10 sm:block sm:w-56 transition-all duration-300 hover:scale-105 hover:shadow-premium-hover">

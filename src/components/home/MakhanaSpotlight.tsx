@@ -93,7 +93,7 @@ export default function MakhanaSpotlight() {
           <div className="flex flex-wrap items-center gap-4 pt-2">
             <a
               href={buildProductCardWhatsAppLink({
-                name: "Artisanal Roasted Makhana",
+                name: "Artisanal Super Premium Makhana 6+ HP",
                 variantLabel: "500 gm Jumbo",
                 price: 800,
               })}
