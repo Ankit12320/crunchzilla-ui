@@ -165,19 +165,6 @@ export default function HeroSection() {
                 Slow roasted daily
               </p>
             </div>
-
-            {/* Quality badge */}
-            <div className="absolute -top-3 -right-2 sm:-top-4 sm:-right-4 flex items-center gap-2 rounded-2xl bg-botanical-forest px-3.5 py-2 sm:px-4 sm:py-2.5 text-on-secondary shadow-premium-md border border-white/10">
-              <Icon name="workspace_premium" className="text-[20px]" />
-              <div className="text-left">
-                <span className="block text-label-sm uppercase leading-tight tracking-wider opacity-80">
-                  Certified
-                </span>
-                <span className="text-label-md leading-none font-bold">
-                  Zero Chemicals
-                </span>
-              </div>
-            </div>
           </div>
         </div>
       </div>
