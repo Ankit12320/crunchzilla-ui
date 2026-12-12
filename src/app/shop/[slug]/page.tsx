@@ -4,6 +4,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import ProductDetailView from "@/components/shop/ProductDetailView";
 import JsonLd from "@/components/seo/JsonLd";
+import { IMAGES } from "@/constants/images";
 import { fetchCatalog } from "@/lib/catalog";
 import { getProductSchema, getBreadcrumbSchema, getFaqSchema } from "@/lib/seo-schemas";
 import { SITE } from "@/constants/site";
@@ -329,6 +330,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     override?.description ??
     `Buy authentic ${product.name} from Bihar online. ${product.description} Handcrafted, chemical-free, slow roasted. Express delivery across Bangalore, Bihar & India.`;
   const canonicalUrl = `${SITE.url}/shop/${product.slug}`;
+  const imageKey = product.image as keyof typeof IMAGES.catalog;
+  const primaryImagePath = product.images?.[0] ?? IMAGES.catalog[imageKey] ?? IMAGES.brand.logo;
+  const absoluteImageUrl = primaryImagePath.startsWith("http")
+    ? primaryImagePath
+    : `${SITE.url}${primaryImagePath}`;
 
   return {
     title,
@@ -340,7 +346,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       ...(override?.extraKeywords ?? []),
       `Buy ${product.name} Online`,
       `${product.name} near me`,
+      `${product.name} near by me`,
       `${product.name} nearby`,
+      `${product.name} in Bangalore`,
       `${product.name} Bihar`,
       product.name,
       "Authentic food products from Bihar",
@@ -353,11 +361,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       url: canonicalUrl,
       siteName: SITE.brandName,
+      images: [
+        {
+          url: absoluteImageUrl,
+          alt: product.imageAlt,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [absoluteImageUrl],
     },
   };
 }

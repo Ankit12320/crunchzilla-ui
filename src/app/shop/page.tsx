@@ -11,13 +11,19 @@ import { getBreadcrumbSchema } from "@/lib/seo-schemas";
 import { SITE } from "@/constants/site";
 
 export const metadata: Metadata = {
-  title: "Buy Tilkut, Sattu, Makhana & Katarni Chura Online | Crunchzilla Shop",
+  title: "Buy Makhana, Sattu, Tilkut, Flavoured Makhana & Katarni Chura Near Me | Crunchzilla Shop",
   description:
-    "Shop authentic Bihar food products online: original Gaya Tilkut, pure roasted Chana Sattu, Mithila Makhana & fragrant Katarni Chura near you. 1-hour fast delivery in Bangalore & express shipping pan-India.",
+    "Shop authentic Bihar food products near you: original Gaya Tilkut, pure roasted Chana Sattu, Mithila Makhana (6+ HP, 5+ HP, 4+ HP), 7-flavour Makhana 90g boxes & fragrant Katarni Chura. 1-hour fast delivery in Bangalore & express shipping pan-India.",
   alternates: {
     canonical: `${SITE.url}/shop`,
   },
   keywords: [
+    "Makhana Near Me",
+    "Makhana Near By Me",
+    "Sattu Near Me",
+    "Sattu Near By Me",
+    "Tilkut Near Me",
+    "Tilkut Near By Me",
     "Buy Tilkut Online",
     "Gaya Tilkut Near Me",
     "Tilkut Nearby",
@@ -25,8 +31,8 @@ export const metadata: Metadata = {
     "Pure Chana Sattu Near Me",
     "Sattu Nearby",
     "Buy Makhana Online",
-    "Makhana Near Me",
     "Makhana Nearby",
+    "Flavoured Makhana Online",
     "Katarni Chura Near Me",
     "Chura Near By",
     "Chura Nearby",
@@ -38,9 +44,9 @@ export const metadata: Metadata = {
     "Organic Jaggery Gud",
   ],
   openGraph: {
-    title: "Buy Authentic Food Products from Bihar Online | Crunchzilla Shop",
+    title: "Buy Makhana, Sattu, Tilkut & Katarni Chura Near You | Crunchzilla Shop",
     description:
-      "Handcrafted slow-roasted staples from Bihar: Makhana, Sattu, Tilkut, Katarni Chura, and Organic Jaggery delivered near you.",
+      "Handcrafted slow-roasted staples from Bihar: Makhana, Flavoured Makhana, Sattu, Tilkut, Katarni Chura, and Organic Jaggery delivered near you.",
     url: `${SITE.url}/shop`,
     siteName: SITE.brandName,
   },

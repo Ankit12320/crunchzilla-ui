@@ -60,33 +60,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     };
   });
 
-  const categoryRoutes: MetadataRoute.Sitemap = [
-    {
-      url: `${SITE.url}/shop?category=tilkut`,
-      lastModified: currentDate,
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${SITE.url}/shop?category=sattu`,
-      lastModified: currentDate,
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${SITE.url}/shop?category=makhana`,
-      lastModified: currentDate,
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${SITE.url}/shop?category=chura`,
-      lastModified: currentDate,
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-  ];
-
   const blogRoutes: MetadataRoute.Sitemap = blogs.map((blog) => ({
     url: `${SITE.url}/blog/${blog.slug}`,
     lastModified: currentDate,
@@ -94,6 +67,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...staticRoutes, ...productRoutes, ...categoryRoutes, ...blogRoutes];
+  return [...staticRoutes, ...productRoutes, ...blogRoutes];
 }
 

@@ -16,9 +16,9 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     id: "near-me-delivery",
     badge: "Nearby & Express Delivery",
-    question: "Where can I buy authentic Katarni Chura, Tilkut, Sattu, and Makhana near me?",
+    question: "Where can I buy authentic Makhana, Chana Sattu, Gaya Tilkut, and Katarni Chura near me?",
     answer:
-      "You can order authentic Gaya Tilkut, 100% Pure Chana Sattu, slow-roasted Mithila Makhana, and fragrant Katarni Chura directly from Crunchzilla.in. We offer superfast 1-hour express delivery in Bangalore and express 1-3 day courier delivery across Patna, Bihar, Delhi NCR, Mumbai, Kolkata, Pune, Hyderabad, and all across India.",
+      "You can order authentic Gaya Tilkut, 100% Pure Chana Sattu, Mithila Makhana (6+ HP, 5+ HP, 4+ HP & 7-flavour 90g boxes), and fragrant Katarni Chura directly from www.crunchzilla.in. We offer superfast 1-hour express delivery in Bangalore (Whitefield, Koramangala, Indiranagar, HSR Layout, Electronic City) and 1–3 day courier delivery across Patna, Gaya, Delhi NCR, Mumbai, Kolkata, Pune, Hyderabad, and pan-India.",
   },
   {
     id: "katarni-chura-spec",
@@ -46,8 +46,19 @@ const FAQ_ITEMS: FaqItem[] = [
     badge: "Instant WhatsApp Order",
     question: "How do I order Tilkut, Sattu, Makhana, or Chura nearby on WhatsApp?",
     answer:
-      "Ordering on WhatsApp is instant and effortless! Simply click the 'Order on WhatsApp' button on any product card or message our concierge at +91 7856019631. Specify your required weight (500g or 1kg) and delivery address for immediate order confirmation and live dispatch updates.",
+      "Ordering on WhatsApp is instant and effortless! Simply click the 'Order on WhatsApp' button on any product card or message our concierge at +91 7856019631. Choose your pack size (90g box, 250g, 500g, or 1kg) and delivery address for immediate order confirmation and live dispatch updates.",
   },
+];
+
+const DELIVERY_HUBS = [
+  "Whitefield & Bellandur",
+  "Koramangala & HSR Layout",
+  "Indiranagar & MG Road",
+  "Electronic City",
+  "Patna & Gaya (Bihar)",
+  "Delhi NCR, Noida & Gurugram",
+  "Mumbai & Pune",
+  "Hyderabad, Kolkata & Pan-India",
 ];
 
 export default function SeoFaqSection() {
@@ -130,25 +141,41 @@ export default function SeoFaqSection() {
             </div>
 
             {/* Local Delivery Footer Banner */}
-            <div className="mt-8 rounded-2xl bg-gradient-to-r from-golden-sand/40 via-surface-container to-golden-sand/30 p-5 sm:p-6 border border-amber-900/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-              <div>
-                <p className="font-display text-title-sm font-bold text-primary">
-                  Need Fresh Chura, Tilkut, Sattu, or Makhana Delivered Nearby Today?
-                </p>
-                <p className="text-body-sm text-on-surface-variant mt-0.5">
-                  Express 1-hour delivery in Bangalore. Reliable nationwide courier dispatch.
-                </p>
+            <div className="mt-8 rounded-2xl bg-gradient-to-r from-golden-sand/40 via-surface-container to-golden-sand/30 p-5 sm:p-6 border border-amber-900/10 flex flex-col gap-4">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+                <div>
+                  <p className="font-display text-title-sm font-bold text-primary">
+                    Need Fresh Makhana, Chana Sattu, Gaya Tilkut, or Chura Delivered Near You Today?
+                  </p>
+                  <p className="text-body-sm text-on-surface-variant mt-0.5">
+                    1-hour express delivery in Bengaluru • 1–3 day shipping across Bihar &amp; all India.
+                  </p>
+                </div>
+
+                <a
+                  href="https://wa.me/917856019631?text=Hi%20Crunchzilla%2C%20I%20want%20to%20order%20fresh%20Makhana%2C%20Sattu%2C%20Tilkut%2C%20and%20Katarni%20Chura%20near%20me."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-whatsapp-emerald px-6 py-2.5 text-label-sm font-bold text-pure-parchment shadow-premium-sm transition-all hover:bg-secondary active:scale-95 whitespace-nowrap"
+                >
+                  <Icon name="chat" className="text-[17px]" />
+                  <span>WhatsApp Instant Order</span>
+                </a>
               </div>
 
-              <a
-                href="https://wa.me/917856019631?text=Hi%20Crunchzilla%2C%20I%20want%20to%20order%20fresh%20Tilkut%2C%20Sattu%2C%20Makhana%2C%20and%20Katarni%20Chura%20near%20me."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-whatsapp-emerald px-6 py-2.5 text-label-sm font-bold text-pure-parchment shadow-premium-sm transition-all hover:bg-secondary active:scale-95 whitespace-nowrap"
-              >
-                <Icon name="chat" className="text-[17px]" />
-                <span>WhatsApp Instant Order</span>
-              </a>
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-2 border-t border-amber-900/10">
+                <span className="text-label-xs font-bold uppercase tracking-wider text-primary mr-1">
+                  Delivering Near You:
+                </span>
+                {DELIVERY_HUBS.map((hub) => (
+                  <span
+                    key={hub}
+                    className="rounded-full bg-pure-parchment/90 border border-amber-900/10 px-3 py-1 text-label-xs font-medium text-on-surface-variant"
+                  >
+                    {hub}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </WindowReveal>

@@ -10,17 +10,19 @@ import { fetchBlogs } from "@/lib/blogs";
 import { getBreadcrumbSchema } from "@/lib/seo-schemas";
 
 export const metadata: Metadata = {
-  title: "Makhana & Healthy Snacking Journal | Nutritional Guides, Recipes & Heritage - Crunchzilla",
+  title: "Makhana, Sattu & Tilkut Journal | Nutritional Guides, Recipes & Heritage - Crunchzilla",
   description:
-    "Explore in-depth nutrition guides, authentic recipes, and healthy snacking comparisons on Makhana (Fox Nuts), Peri Peri flavours, Chana Sattu, and traditional Bihar superfoods.",
+    "Explore in-depth nutrition guides, authentic recipes, and healthy snacking tips on Mithila Makhana, Flavoured Makhana, Chana Sattu, Gaya Tilkut, and traditional Bihar superfoods.",
   keywords: [
     "What is Makhana",
     "Benefits of Makhana",
     "Healthy Snacks Online India",
-    "Peri Peri Makhana",
+    "Makhana near me",
+    "Flavoured Makhana",
     "Makhana Wholesale Supplier",
     "Makhana nutrition facts",
     "Chana Sattu benefits",
+    "Gaya Tilkut benefits",
     "Makhana recipes",
   ],
   alternates: {

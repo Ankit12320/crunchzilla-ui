@@ -104,20 +104,80 @@ export function getLocalBusinessSchema() {
     ],
     knowsAbout: [
       "Gaya Tilkut",
-      "Pure Chana Sattu",
-      "Mithila Makhana",
-      "Katarni Chura",
-      "Chura nearby",
       "Tilkut near me",
+      "Tilkut near by me",
+      "Pure Chana Sattu",
       "Sattu near me",
+      "Sattu near by me",
+      "Mithila Makhana",
       "Makhana near me",
+      "Makhana near by me",
+      "Flavoured Makhana",
+      "Katarni Chura",
+      "Chura near me",
+      "Organic Desi Gud",
       "Authentic Bihar Food Products",
     ],
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Authentic Bihar Staples & Healthy Snacks",
+      itemListElement: [
+        {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Product",
+            name: "Gaya Tilkut (Handmade Gud)",
+            url: `${SITE.url}/shop/gaya-tilkut`,
+          },
+        },
+        {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Product",
+            name: "Artisanal Super Premium Makhana 6+ HP",
+            url: `${SITE.url}/shop/roasted-makhana`,
+          },
+        },
+        {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Product",
+            name: "Artisanal Flavoured Makhana (90g Box)",
+            url: `${SITE.url}/shop/flavoured-makhana`,
+          },
+        },
+        {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Product",
+            name: "Pure Roasted Chana Sattu",
+            url: `${SITE.url}/shop/chana-sattu`,
+          },
+        },
+        {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Product",
+            name: "Artisanal Katarni Chura",
+            url: `${SITE.url}/shop/katarni-chura`,
+          },
+        },
+      ],
+    },
     areaServed: [
       {
         "@type": "City",
         name: "Bengaluru",
-        alternateName: ["Bangalore", "Bangalore Urban", "Bangalore South"],
+        alternateName: [
+          "Bangalore",
+          "Bangalore Urban",
+          "Bangalore South",
+          "Whitefield",
+          "Koramangala",
+          "Indiranagar",
+          "HSR Layout",
+          "Electronic City",
+        ],
         sameAs: "https://en.wikipedia.org/wiki/Bangalore",
       },
       {
@@ -142,13 +202,38 @@ export function getLocalBusinessSchema() {
       },
       {
         "@type": "City",
+        name: "Bhagalpur",
+      },
+      {
+        "@type": "City",
+        name: "Muzaffarpur",
+      },
+      {
+        "@type": "City",
         name: "Delhi",
+        alternateName: ["New Delhi", "Delhi NCR", "Noida", "Gurugram"],
         sameAs: "https://en.wikipedia.org/wiki/Delhi",
       },
       {
         "@type": "City",
         name: "Mumbai",
         sameAs: "https://en.wikipedia.org/wiki/Mumbai",
+      },
+      {
+        "@type": "City",
+        name: "Hyderabad",
+      },
+      {
+        "@type": "City",
+        name: "Pune",
+      },
+      {
+        "@type": "City",
+        name: "Kolkata",
+      },
+      {
+        "@type": "City",
+        name: "Chennai",
       },
       {
         "@type": "Country",
@@ -160,17 +245,22 @@ export function getLocalBusinessSchema() {
 }
 
 export function getProductSchema(product: CatalogProduct) {
-  const primaryVariant = product.variants[0];
-  const highPrice = product.variants[product.variants.length - 1]?.price ?? primaryVariant.price;
+  const prices = product.variants.map((v) => v.price);
+  const lowPrice = Math.min(...prices);
+  const highPrice = Math.max(...prices);
   const imageKey = product.image as keyof typeof IMAGES.catalog;
   const imagePath = IMAGES.catalog[imageKey] || IMAGES.brand.logo;
+  const productImages =
+    product.images && product.images.length > 0
+      ? product.images.map((img) => (img.startsWith("http") ? img : `${SITE.url}${img}`))
+      : [`${SITE.url}${imagePath}`];
 
   return {
     "@context": "https://schema.org",
     "@type": "Product",
     "@id": `${SITE.url}/shop/${product.slug}#product`,
     name: product.name,
-    image: [`${SITE.url}${imagePath}`],
+    image: productImages,
     description: product.description,
     sku: `CRUNCH-${product.slug.toUpperCase()}`,
     mpn: `MPN-${product.slug}`,
@@ -183,17 +273,30 @@ export function getProductSchema(product: CatalogProduct) {
       "@type": "AggregateOffer",
       url: `${SITE.url}/shop/${product.slug}`,
       priceCurrency: "INR",
-      lowPrice: primaryVariant.price,
-      highPrice: highPrice,
+      lowPrice,
+      highPrice,
       offerCount: product.variants.length,
       offers: product.variants.map((v) => ({
         "@type": "Offer",
         name: `${product.name} - ${v.label}`,
         price: v.price,
         priceCurrency: "INR",
+        priceValidUntil: "2027-12-31",
         availability: "https://schema.org/InStock",
         itemCondition: "https://schema.org/NewCondition",
         url: `${SITE.url}/shop/${product.slug}`,
+        shippingDetails: {
+          "@type": "OfferShippingDetails",
+          shippingRate: {
+            "@type": "MonetaryAmount",
+            value: v.price >= SITE.freeShippingAbove ? 0 : 49,
+            currency: "INR",
+          },
+          shippingDestination: {
+            "@type": "DefinedRegion",
+            addressCountry: "IN",
+          },
+        },
         seller: {
           "@type": "Organization",
           name: SITE.name,
@@ -262,14 +365,14 @@ export function getItemListSchema(products: CatalogProduct[]) {
 export function getHomepageFaqSchema() {
   return getFaqSchema([
     {
-      question: "Where can I buy authentic Katarni Chura, Tilkut, Sattu, and Makhana near me?",
+      question: "Where can I buy authentic Makhana, Chana Sattu, Gaya Tilkut, and Katarni Chura near me?",
       answer:
-        "You can buy authentic Katarni Chura, Gaya Tilkut, Pure Chana Sattu, and Mithila Makhana online from Crunchzilla (https://crunchzilla.in) with express 1-hour delivery in Bangalore and express courier delivery across Bihar, Patna, Delhi, Mumbai, Kolkata, Pune, and all of India.",
+        "You can buy authentic Gaya Tilkut, 100% Pure Chana Sattu, Mithila Makhana (6+ HP, 5+ HP, 4+ HP & Flavoured Makhana), and Bhagalpuri Katarni Chura online from Crunchzilla (https://www.crunchzilla.in) with 1-hour express delivery in Bangalore and fast 1–3 day shipping across Patna, Bihar, Delhi NCR, Mumbai, Hyderabad, Pune, Kolkata, and all of India.",
     },
     {
-      question: "How do I order authentic Bihar Tilkut, Sattu, and Chura nearby on WhatsApp?",
+      question: "How do I order authentic Bihar Tilkut, Sattu, and Makhana nearby on WhatsApp?",
       answer:
-        "You can easily order on WhatsApp by clicking the WhatsApp button on Crunchzilla.in or messaging +91 7856019631. Select your pack size for Gaya Tilkut, Wood-Fired Chana Sattu, Jumbo Makhana, or Katarni Chura for instant checkout and dispatch.",
+        "You can easily order on WhatsApp by clicking the Order on WhatsApp button on www.crunchzilla.in or messaging +91 7856019631. Choose your pack size (90g box, 250g, 500g, or 1kg) for Gaya Tilkut, Chana Sattu, Makhana, or Katarni Chura for instant dispatch.",
     },
     {
       question: "What makes Crunchzilla's Katarni Chura from Bihar unique?",
@@ -282,9 +385,9 @@ export function getHomepageFaqSchema() {
         "Yes, Crunchzilla Chana Sattu is 100% pure Bengal gram slow-roasted in traditional wood-fired kilns and finely ground. It contains 24g natural protein per 100g with zero additives, zero fillers, and no preservatives.",
     },
     {
-      question: "How fast is delivery for Makhana, Tilkut, and Sattu nearby?",
+      question: "How fast is delivery for Makhana, Tilkut, and Sattu near me in Bangalore and India?",
       answer:
-        "We offer superfast express delivery within 1 hour in select central Bangalore neighborhoods, and reliable 1-3 day delivery across Bangalore, Patna, and pan-India.",
+        "We offer superfast 1-hour express delivery across Bangalore (including Whitefield, Koramangala, Indiranagar, HSR Layout, and Electronic City) and reliable 1–3 day express courier delivery across Patna, Gaya, Delhi NCR, Mumbai, Hyderabad, Pune, Kolkata, and pan-India.",
     },
   ]);
 }

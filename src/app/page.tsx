@@ -20,13 +20,19 @@ import { getItemListSchema, getHomepageFaqSchema } from "@/lib/seo-schemas";
 import { SITE } from "@/constants/site";
 
 export const metadata: Metadata = {
-  title: "Buy Tilkut, Sattu, Makhana & Katarni Chura Online | Crunchzilla",
+  title: "Buy Makhana, Chana Sattu, Gaya Tilkut & Katarni Chura Near Me | Crunchzilla",
   description:
-    "Order authentic Gaya Tilkut, 100% Pure Chana Sattu, Mithila Makhana & Fragrant Katarni Chura near you. 1-hour fast delivery in Bangalore & shipping across India.",
+    "Order authentic Gaya Tilkut, 100% Pure Chana Sattu, Mithila Makhana, Flavoured Makhana & Katarni Chura near you. 1-hour express delivery in Bangalore & fast pan-India shipping.",
   alternates: {
     canonical: SITE.url,
   },
   keywords: [
+    "Makhana Near Me",
+    "Makhana Near By Me",
+    "Sattu Near Me",
+    "Sattu Near By Me",
+    "Tilkut Near Me",
+    "Tilkut Near By Me",
     "Buy Tilkut Online",
     "Gaya Tilkut Near Me",
     "Tilkut Nearby",
@@ -34,8 +40,8 @@ export const metadata: Metadata = {
     "Pure Chana Sattu Near Me",
     "Sattu Nearby",
     "Buy Makhana Online",
-    "Makhana Near Me",
     "Makhana Nearby",
+    "Flavoured Makhana Near Me",
     "Katarni Chura Near Me",
     "Chura Near By",
     "Chura Nearby",
@@ -48,6 +54,7 @@ export const metadata: Metadata = {
     "Bihar food products in Bangalore",
     "Buy Makhana in Bangalore",
     "Buy Sattu in Bangalore",
+    "Buy Tilkut in Bangalore",
     "Buy Chura in Bangalore",
     "Bihar traditional snacks online",
     "Authentic Bihar products online",
@@ -59,9 +66,9 @@ export const metadata: Metadata = {
     "Dahi Chura Bihar",
   ],
   openGraph: {
-    title: "Buy Tilkut, Sattu, Makhana & Katarni Chura Online | Crunchzilla",
+    title: "Buy Makhana, Chana Sattu, Gaya Tilkut & Katarni Chura Near Me | Crunchzilla",
     description:
-      "Wholesome artisanal staples and traditional delicacies from Bihar: Gaya Tilkut, Pure Chana Sattu, Mithila Makhana, and Katarni Chura delivered near you.",
+      "Wholesome artisanal staples and traditional delicacies from Bihar: Gaya Tilkut, Pure Chana Sattu, Mithila Makhana, Flavoured Makhana, and Katarni Chura delivered near you.",
     url: SITE.url,
     siteName: SITE.brandName,
   },
