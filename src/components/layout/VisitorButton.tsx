@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import Icon from "@/components/common/Icon";
 import {
   detectDeviceLabel,
+  detectLocationFallback,
   getTodayKey,
   useVisitorStore,
   type UniqueDeviceRecord,
@@ -20,6 +21,8 @@ interface GlobalVisitorStats {
   dailyVisitors: number | null;
   uniqueDevicesToday: number | null;
   totalUniqueDevices: number | null;
+  currentLocation: string | null;
+  locationCounts: Record<string, number>;
   pageCounts: Record<string, number>;
   deviceList: Omit<UniqueDeviceRecord, "firstSeenAt">[];
 }
@@ -72,7 +75,9 @@ export default function VisitorButton() {
   );
 
   const [isOpen, setIsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"devices" | "pages">("devices");
+  const [activeTab, setActiveTab] = useState<"devices" | "locations" | "pages">(
+    "devices"
+  );
   const [expandedDeviceId, setExpandedDeviceId] = useState<string | null>(null);
   const [globalStats, setGlobalStats] = useState<GlobalVisitorStats>({
     configured: false,
@@ -80,6 +85,8 @@ export default function VisitorButton() {
     dailyVisitors: null,
     uniqueDevicesToday: null,
     totalUniqueDevices: null,
+    currentLocation: null,
+    locationCounts: {},
     pageCounts: {},
     deviceList: [],
   });
@@ -93,9 +100,10 @@ export default function VisitorButton() {
   const localPages = useVisitorStore((s) => s.pages);
   const localDevices = useVisitorStore((s) => s.devices);
   const recordPageVisit = useVisitorStore((s) => s.recordPageVisit);
+  const updateDeviceLocation = useVisitorStore((s) => s.updateDeviceLocation);
   const markGlobalSynced = useVisitorStore((s) => s.markGlobalSynced);
 
-  // Record current page visit & unique user/device locally + globally
+  // Record current page visit & unique user/device/location locally + globally
   useEffect(() => {
     const today = getTodayKey();
     const postKey = `${today}:${pathname}`;
@@ -108,7 +116,13 @@ export default function VisitorButton() {
 
     const label = formatRouteLabel(pathname);
     const deviceLabel = detectDeviceLabel();
-    const activeDeviceId = recordPageVisit(pathname, label, deviceLabel);
+    const fallbackLocation = detectLocationFallback();
+    const activeDeviceId = recordPageVisit(
+      pathname,
+      label,
+      deviceLabel,
+      fallbackLocation
+    );
 
     let active = true;
     fetch("/api/visitors", {
@@ -118,6 +132,7 @@ export default function VisitorButton() {
         path: pathname,
         deviceId: activeDeviceId,
         deviceLabel,
+        location: fallbackLocation,
         isNewUser,
         isNewUserToday,
       }),
@@ -127,6 +142,9 @@ export default function VisitorButton() {
         if (active && data && typeof data.configured === "boolean") {
           if (data.configured) {
             markGlobalSynced(today);
+          }
+          if (typeof data.currentLocation === "string" && data.currentLocation) {
+            updateDeviceLocation(activeDeviceId, data.currentLocation);
           }
           setGlobalStats({
             configured: data.configured,
@@ -142,6 +160,14 @@ export default function VisitorButton() {
               typeof data.totalUniqueDevices === "number"
                 ? data.totalUniqueDevices
                 : null,
+            currentLocation:
+              typeof data.currentLocation === "string"
+                ? data.currentLocation
+                : null,
+            locationCounts:
+              data.locationCounts && typeof data.locationCounts === "object"
+                ? data.locationCounts
+                : {},
             pageCounts:
               data.pageCounts && typeof data.pageCounts === "object"
                 ? data.pageCounts
@@ -157,7 +183,7 @@ export default function VisitorButton() {
     return () => {
       active = false;
     };
-  }, [pathname, recordPageVisit, markGlobalSynced]);
+  }, [pathname, recordPageVisit, updateDeviceLocation, markGlobalSynced]);
 
   // Close popover on outside click or Escape
   useEffect(() => {
@@ -190,12 +216,53 @@ export default function VisitorButton() {
   }, [isMounted, globalStats, isTodayData, localDailyVisits]);
 
   const deviceEntries = useMemo(() => {
-    if (globalStats.configured && globalStats.deviceList.length > 0) {
-      return globalStats.deviceList;
+    const merged = new Map<string, Omit<UniqueDeviceRecord, "firstSeenAt">>();
+    if (isTodayData) {
+      for (const dev of Object.values(localDevices)) {
+        merged.set(dev.deviceId, dev);
+      }
     }
-    if (!isTodayData) return [];
-    return Object.values(localDevices).sort((a, b) => b.lastSeenAt - a.lastSeenAt);
+    if (globalStats.configured && globalStats.deviceList.length > 0) {
+      for (const dev of globalStats.deviceList) {
+        const existing = merged.get(dev.deviceId);
+        merged.set(dev.deviceId, {
+          ...dev,
+          location: dev.location || existing?.location || "India",
+          visits: Math.max(dev.visits, existing?.visits ?? 0),
+          lastSeenAt: Math.max(dev.lastSeenAt, existing?.lastSeenAt ?? 0),
+        });
+      }
+    }
+    return Array.from(merged.values()).sort(
+      (a, b) => b.lastSeenAt - a.lastSeenAt
+    );
   }, [globalStats, isTodayData, localDevices]);
+
+  const currentLocationLabel = useMemo(() => {
+    if (!isMounted) return "India";
+    if (globalStats.currentLocation) return globalStats.currentLocation;
+    const mine = currentDeviceId ? localDevices[currentDeviceId]?.location : "";
+    return mine || detectLocationFallback();
+  }, [isMounted, globalStats.currentLocation, currentDeviceId, localDevices]);
+
+  const locationEntries = useMemo(() => {
+    const counts: Record<string, number> = {};
+    if (
+      globalStats.configured &&
+      Object.keys(globalStats.locationCounts).length > 0
+    ) {
+      for (const [loc, count] of Object.entries(globalStats.locationCounts)) {
+        counts[loc] = count;
+      }
+    }
+    for (const dev of deviceEntries) {
+      const loc = dev.location || "India";
+      if (!counts[loc]) counts[loc] = 1;
+    }
+    return Object.entries(counts)
+      .map(([location, count]) => ({ location, count }))
+      .sort((a, b) => b.count - a.count);
+  }, [globalStats.configured, globalStats.locationCounts, deviceEntries]);
 
   const displayUniqueDevices = useMemo(() => {
     if (!isMounted) return 1;
@@ -273,9 +340,15 @@ export default function VisitorButton() {
                 <p className="text-label-sm font-bold text-primary">
                   Website Visitors &amp; Live Users
                 </p>
-                <p className="text-[11px] text-on-surface-variant">
-                  {todayKey || "Today"} •{" "}
-                  {globalStats.configured ? "Live across all users" : "Current device"}
+                <p className="text-[11px] text-on-surface-variant flex items-center gap-1 flex-wrap">
+                  <span>
+                    {todayKey || "Today"} •{" "}
+                    {globalStats.configured ? "Live across all users" : "Current device"}
+                  </span>
+                  <span className="inline-flex items-center gap-0.5 text-botanical-forest font-semibold">
+                    • <Icon name="pin_drop" className="text-[12px]" />
+                    {currentLocationLabel}
+                  </span>
                 </p>
               </div>
             </div>
@@ -363,30 +436,42 @@ export default function VisitorButton() {
           </div>
 
           {/* Tab Switcher */}
-          <div className="mt-3 flex items-center gap-1.5 rounded-full bg-surface-container p-1">
+          <div className="mt-3 flex items-center gap-1 rounded-full bg-surface-container p-1">
             <button
               type="button"
               onClick={() => setActiveTab("devices")}
               className={cn(
-                "flex-1 rounded-full px-3 py-1 text-label-xs font-bold transition-colors",
+                "flex-1 rounded-full px-2 py-1 text-[11px] font-bold transition-colors whitespace-nowrap",
                 activeTab === "devices"
                   ? "bg-botanical-forest text-pure-parchment shadow-xs"
                   : "text-on-surface-variant hover:text-primary"
               )}
             >
-              Unique Devices ({displayUniqueDevices})
+              Devices ({deviceEntries.length || displayUniqueDevices})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("locations")}
+              className={cn(
+                "flex-1 rounded-full px-2 py-1 text-[11px] font-bold transition-colors whitespace-nowrap",
+                activeTab === "locations"
+                  ? "bg-primary text-pure-parchment shadow-xs"
+                  : "text-on-surface-variant hover:text-primary"
+              )}
+            >
+              Locations ({locationEntries.length})
             </button>
             <button
               type="button"
               onClick={() => setActiveTab("pages")}
               className={cn(
-                "flex-1 rounded-full px-3 py-1 text-label-xs font-bold transition-colors",
+                "flex-1 rounded-full px-2 py-1 text-[11px] font-bold transition-colors whitespace-nowrap",
                 activeTab === "pages"
                   ? "bg-roasted-terracotta text-pure-parchment shadow-xs"
                   : "text-on-surface-variant hover:text-primary"
               )}
             >
-              Daily Pages ({pageEntries.length})
+              Pages ({pageEntries.length})
             </button>
           </div>
 
@@ -401,6 +486,7 @@ export default function VisitorButton() {
                 deviceEntries.map((dev) => {
                   const isYou = dev.deviceId === currentDeviceId;
                   const isExpanded = expandedDeviceId === dev.deviceId;
+                  const devLocation = dev.location || currentLocationLabel;
                   return (
                     <div
                       key={dev.deviceId}
@@ -435,8 +521,15 @@ export default function VisitorButton() {
                                 </span>
                               )}
                             </p>
-                            <p className="truncate text-[11px] text-on-surface-variant">
-                              ID: {dev.deviceId} • {formatVisitTime(dev.lastSeenAt)}
+                            <p className="truncate text-[11px] text-on-surface-variant flex items-center gap-1">
+                              <Icon
+                                name="pin_drop"
+                                className="text-[12px] text-spiced-tangerine shrink-0"
+                              />
+                              <span className="truncate font-medium text-on-surface/80">
+                                {devLocation}
+                              </span>
+                              <span>• {formatVisitTime(dev.lastSeenAt)}</span>
                             </p>
                           </div>
                         </div>
@@ -453,26 +546,68 @@ export default function VisitorButton() {
                       </button>
 
                       {isExpanded && (
-                        <div className="border-t border-amber-900/10 bg-pure-parchment/80 px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
-                          <span className="text-on-surface-variant truncate">
-                            Last viewed:{" "}
-                            <strong className="text-on-surface">
-                              {formatRouteLabel(dev.lastPath)}
-                            </strong>
-                          </span>
-                          <Link
-                            href={dev.lastPath}
-                            onClick={() => setIsOpen(false)}
-                            className="inline-flex shrink-0 items-center gap-1 font-bold text-primary hover:underline"
-                          >
-                            <span>Open Page</span>
-                            <Icon name="arrow_forward" className="text-[13px]" />
-                          </Link>
+                        <div className="border-t border-amber-900/10 bg-pure-parchment/80 px-3 py-2 space-y-1 text-[11px]">
+                          <div className="flex items-center justify-between gap-2 text-on-surface-variant">
+                            <span className="truncate">
+                              Device ID: <strong className="text-on-surface">{dev.deviceId}</strong>
+                            </span>
+                            <span className="truncate font-medium text-botanical-forest">
+                              {devLocation}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-on-surface-variant truncate">
+                              Last viewed:{" "}
+                              <strong className="text-on-surface">
+                                {formatRouteLabel(dev.lastPath)}
+                              </strong>
+                            </span>
+                            <Link
+                              href={dev.lastPath}
+                              onClick={() => setIsOpen(false)}
+                              className="inline-flex shrink-0 items-center gap-1 font-bold text-primary hover:underline"
+                            >
+                              <span>Open Page</span>
+                              <Icon name="arrow_forward" className="text-[13px]" />
+                            </Link>
+                          </div>
                         </div>
                       )}
                     </div>
                   );
                 })
+              )
+            ) : activeTab === "locations" ? (
+              locationEntries.length === 0 ? (
+                <p className="py-5 text-center text-body-sm text-on-surface-variant">
+                  Visitor locations will appear here automatically.
+                </p>
+              ) : (
+                locationEntries.map((loc) => (
+                  <div
+                    key={loc.location}
+                    className="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 bg-surface-container-low/70 border border-amber-900/5"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pure-parchment text-spiced-tangerine border border-amber-900/10">
+                        <Icon name="pin_drop" className="text-[17px]" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-label-sm font-bold text-on-surface">
+                          {loc.location}
+                        </p>
+                        <p className="text-[11px] text-on-surface-variant">
+                          {loc.location === currentLocationLabel
+                            ? "Your current region"
+                            : "Active visitor region"}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-pure-parchment px-2.5 py-0.5 text-label-xs font-bold text-botanical-forest border border-amber-900/10">
+                      {loc.count} {loc.count === 1 ? "device" : "devices"}
+                    </span>
+                  </div>
+                ))
               )
             ) : pageEntries.length === 0 ? (
               <p className="py-5 text-center text-body-sm text-on-surface-variant">

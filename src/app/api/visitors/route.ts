@@ -78,6 +78,40 @@ function sanitizeDeviceLabel(rawLabel: unknown): string {
   return rawLabel.replace(/[<>]/g, "").slice(0, 48) || "Web Browser";
 }
 
+function sanitizeLocation(rawLocation: unknown): string {
+  if (typeof rawLocation !== "string") return "";
+  return rawLocation.replace(/[<>]/g, "").trim().slice(0, 64);
+}
+
+function decodeHeaderValue(val: string | null): string {
+  if (!val) return "";
+  try {
+    return decodeURIComponent(val).trim();
+  } catch {
+    return val.trim();
+  }
+}
+
+function extractVisitorLocation(
+  request: NextRequest,
+  clientFallback?: string
+): string {
+  const city = decodeHeaderValue(request.headers.get("x-vercel-ip-city"));
+  const region = decodeHeaderValue(
+    request.headers.get("x-vercel-ip-country-region")
+  );
+  const country = decodeHeaderValue(
+    request.headers.get("x-vercel-ip-country") ||
+      request.headers.get("cf-ipcountry")
+  );
+
+  const parts = [city, region, country].filter(Boolean);
+  if (parts.length > 0) {
+    return parts.join(", ").slice(0, 64);
+  }
+  return sanitizeLocation(clientFallback) || "India";
+}
+
 function parseHashReply(raw: unknown): Record<string, string> {
   const map: Record<string, string> = {};
   if (Array.isArray(raw)) {
@@ -104,6 +138,7 @@ function toNumberMap(raw: Record<string, string>): Record<string, number> {
 interface DeviceMeta {
   deviceId: string;
   deviceLabel: string;
+  location: string;
   visits: number;
   lastPath: string;
   lastSeenAt: number;
@@ -117,6 +152,7 @@ function parseDeviceMetaMap(raw: Record<string, string>): DeviceMeta[] {
       list.push({
         deviceId,
         deviceLabel: parsed.deviceLabel || "Web Browser",
+        location: parsed.location || "India",
         visits: Number(parsed.visits) || 1,
         lastPath: parsed.lastPath || "/",
         lastSeenAt: Number(parsed.lastSeenAt) || Date.now(),
@@ -128,12 +164,23 @@ function parseDeviceMetaMap(raw: Record<string, string>): DeviceMeta[] {
   return list.sort((a, b) => b.lastSeenAt - a.lastSeenAt).slice(0, 50);
 }
 
+function buildLocationCounts(devices: DeviceMeta[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const dev of devices) {
+    const loc = dev.location || "India";
+    counts[loc] = (counts[loc] ?? 0) + 1;
+  }
+  return counts;
+}
+
 const UNCONFIGURED_PAYLOAD = {
   configured: false,
   totalVisitors: null,
   dailyVisitors: null,
   uniqueDevicesToday: null,
   totalUniqueDevices: null,
+  currentLocation: null,
+  locationCounts: {},
   pageCounts: {},
   deviceList: [],
 };
@@ -200,7 +247,7 @@ async function callCloudCounter(
   }
 }
 
-async function handleCloudGet() {
+async function handleCloudGet(currentLocation: string) {
   const today = getTodayDateKey();
   const { store, day } = getMemoryStore(today);
 
@@ -234,6 +281,8 @@ async function handleCloudGet() {
     dailyVisitors: Math.max(dailyVisitors, uniqueDevicesToday),
     uniqueDevicesToday,
     totalUniqueDevices,
+    currentLocation,
+    locationCounts: buildLocationCounts(deviceList),
     pageCounts: day.pages,
     deviceList,
   });
@@ -243,6 +292,7 @@ async function handleCloudPost(options: {
   path: string;
   deviceId: string;
   deviceLabel: string;
+  location: string;
   isNewUser: boolean;
   isNewUserToday: boolean;
 }) {
@@ -273,6 +323,7 @@ async function handleCloudPost(options: {
     day.devices[options.deviceId] = {
       deviceId: options.deviceId,
       deviceLabel: options.deviceLabel,
+      location: options.location,
       visits: (prevDevice?.visits ?? 0) + 1,
       lastPath: options.path,
       lastSeenAt: Date.now(),
@@ -329,16 +380,19 @@ async function handleCloudPost(options: {
     dailyVisitors,
     uniqueDevicesToday,
     totalUniqueDevices,
+    currentLocation: options.location,
+    locationCounts: buildLocationCounts(deviceList),
     pageCounts: day.pages,
     deviceList,
   });
 }
 
-/** GET /api/visitors — returns global total, daily, and unique device stats (Redis/KV or Cloud Counter). */
-export async function GET() {
+/** GET /api/visitors — returns global total, daily, unique device, and location stats (Redis/KV or Cloud Counter). */
+export async function GET(request: NextRequest) {
+  const currentLocation = extractVisitorLocation(request);
   const config = getRedisConfig();
   if (!config) {
-    return handleCloudGet();
+    return handleCloudGet(currentLocation);
   }
 
   try {
@@ -364,6 +418,8 @@ export async function GET() {
       dailyVisitors: Number.isFinite(dailyVisitors) ? dailyVisitors : 0,
       uniqueDevicesToday: Number.isFinite(uniqueDevicesToday) ? uniqueDevicesToday : 0,
       totalUniqueDevices: Number.isFinite(totalUniqueDevices) ? totalUniqueDevices : 0,
+      currentLocation,
+      locationCounts: buildLocationCounts(deviceList),
       pageCounts,
       deviceList,
     });
@@ -372,11 +428,12 @@ export async function GET() {
   }
 }
 
-/** POST /api/visitors — increments global total, daily page count, and unique device stats (Redis/KV or Cloud Counter). */
+/** POST /api/visitors — increments global total, daily page count, unique device, and location stats (Redis/KV or Cloud Counter). */
 export async function POST(request: NextRequest) {
   let path = "/";
   let deviceId = "";
   let deviceLabel = "Web Browser";
+  let clientLocation = "";
   let isNewUser = false;
   let isNewUserToday = false;
   try {
@@ -384,17 +441,21 @@ export async function POST(request: NextRequest) {
       path?: unknown;
       deviceId?: unknown;
       deviceLabel?: unknown;
+      location?: unknown;
       isNewUser?: unknown;
       isNewUserToday?: unknown;
     };
     path = sanitizePath(body?.path);
     deviceId = sanitizeDeviceId(body?.deviceId);
     deviceLabel = sanitizeDeviceLabel(body?.deviceLabel);
+    clientLocation = sanitizeLocation(body?.location);
     isNewUser = body?.isNewUser === true;
     isNewUserToday = body?.isNewUserToday === true;
   } catch {
     path = "/";
   }
+
+  const location = extractVisitorLocation(request, clientLocation);
 
   const config = getRedisConfig();
   if (!config) {
@@ -402,6 +463,7 @@ export async function POST(request: NextRequest) {
       path,
       deviceId,
       deviceLabel,
+      location,
       isNewUser,
       isNewUserToday,
     });
@@ -439,6 +501,7 @@ export async function POST(request: NextRequest) {
 
       const metaValue = JSON.stringify({
         deviceLabel,
+        location,
         visits: existingVisits + 1,
         lastPath: path,
         lastSeenAt: Date.now(),
@@ -477,6 +540,8 @@ export async function POST(request: NextRequest) {
       dailyVisitors: Number.isFinite(dailyVisitors) ? dailyVisitors : 0,
       uniqueDevicesToday: Number.isFinite(uniqueDevicesToday) ? uniqueDevicesToday : 0,
       totalUniqueDevices: Number.isFinite(totalUniqueDevices) ? totalUniqueDevices : 0,
+      currentLocation: location,
+      locationCounts: buildLocationCounts(deviceList),
       pageCounts,
       deviceList,
     });

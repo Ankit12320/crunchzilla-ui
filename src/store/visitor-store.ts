@@ -11,6 +11,7 @@ export interface DailyPageVisit {
 export interface UniqueDeviceRecord {
   deviceId: string;
   deviceLabel: string;
+  location?: string;
   visits: number;
   lastPath: string;
   firstSeenAt: number;
@@ -26,7 +27,13 @@ interface VisitorState {
   pages: Record<string, DailyPageVisit>;
   devices: Record<string, UniqueDeviceRecord>;
   ensureDeviceId: () => string;
-  recordPageVisit: (path: string, label: string, deviceLabel: string) => string;
+  recordPageVisit: (
+    path: string,
+    label: string,
+    deviceLabel: string,
+    location?: string
+  ) => string;
+  updateDeviceLocation: (deviceId: string, location: string) => void;
   markGlobalSynced: (dateKey: string) => void;
 }
 
@@ -66,6 +73,21 @@ export function detectDeviceLabel(): string {
   return `${os} • ${browser}`;
 }
 
+export function detectLocationFallback(): string {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    if (!tz) return "India";
+    if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta") {
+      return "India (IST)";
+    }
+    const parts = tz.split("/");
+    const city = (parts[parts.length - 1] || tz).replace(/_/g, " ");
+    return parts.length > 1 ? `${city} (${parts[0]})` : city;
+  } catch {
+    return "India";
+  }
+}
+
 export const useVisitorStore = create<VisitorState>()(
   persist(
     (set, get) => ({
@@ -83,7 +105,7 @@ export const useVisitorStore = create<VisitorState>()(
         set({ deviceId: created });
         return created;
       },
-      recordPageVisit: (path, label, deviceLabel) => {
+      recordPageVisit: (path, label, deviceLabel, location) => {
         const current = get();
         const activeDeviceId = current.deviceId || generateDeviceId();
         const today = getTodayKey();
@@ -94,6 +116,8 @@ export const useVisitorStore = create<VisitorState>()(
         const existingPage = prevPages[path];
         const existingDevice = prevDevices[activeDeviceId];
         const now = Date.now();
+        const resolvedLocation =
+          location || existingDevice?.location || detectLocationFallback();
 
         set({
           deviceId: activeDeviceId,
@@ -113,6 +137,7 @@ export const useVisitorStore = create<VisitorState>()(
             [activeDeviceId]: {
               deviceId: activeDeviceId,
               deviceLabel,
+              location: resolvedLocation,
               visits: (existingDevice?.visits ?? 0) + 1,
               lastPath: path,
               firstSeenAt: existingDevice?.firstSeenAt ?? now,
@@ -122,6 +147,21 @@ export const useVisitorStore = create<VisitorState>()(
         });
 
         return activeDeviceId;
+      },
+      updateDeviceLocation: (deviceId, location) => {
+        if (!deviceId || !location) return;
+        const current = get();
+        const existing = current.devices[deviceId];
+        if (!existing) return;
+        set({
+          devices: {
+            ...current.devices,
+            [deviceId]: {
+              ...existing,
+              location,
+            },
+          },
+        });
       },
       markGlobalSynced: (dateKey) => {
         set({
