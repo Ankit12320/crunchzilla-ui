@@ -4,7 +4,12 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Icon from "@/components/common/Icon";
-import { getTodayKey, useVisitorStore } from "@/store/visitor-store";
+import {
+  detectDeviceLabel,
+  getTodayKey,
+  useVisitorStore,
+  type UniqueDeviceRecord,
+} from "@/store/visitor-store";
 import { cn } from "@/lib/utils";
 
 const subscribe = () => () => {};
@@ -13,7 +18,10 @@ interface GlobalVisitorStats {
   configured: boolean;
   totalVisitors: number | null;
   dailyVisitors: number | null;
+  uniqueDevicesToday: number | null;
+  totalUniqueDevices: number | null;
   pageCounts: Record<string, number>;
+  deviceList: Omit<UniqueDeviceRecord, "firstSeenAt">[];
 }
 
 const ROUTE_LABELS: Record<string, string> = {
@@ -51,6 +59,11 @@ function formatVisitTime(timestamp: number): string {
   });
 }
 
+function getDeviceIcon(deviceLabel: string): string {
+  if (/iPhone|iPad|Android/i.test(deviceLabel)) return "smartphone";
+  return "laptop_mac";
+}
+
 export default function VisitorButton() {
   const isMounted = useSyncExternalStore(
     subscribe,
@@ -59,30 +72,42 @@ export default function VisitorButton() {
   );
 
   const [isOpen, setIsOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<"devices" | "pages">("devices");
+  const [expandedDeviceId, setExpandedDeviceId] = useState<string | null>(null);
   const [globalStats, setGlobalStats] = useState<GlobalVisitorStats>({
     configured: false,
     totalVisitors: null,
     dailyVisitors: null,
+    uniqueDevicesToday: null,
+    totalUniqueDevices: null,
     pageCounts: {},
+    deviceList: [],
   });
   const containerRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname() || "/";
 
+  const currentDeviceId = useVisitorStore((s) => s.deviceId);
   const date = useVisitorStore((s) => s.date);
   const localDailyVisits = useVisitorStore((s) => s.dailyVisits);
   const localPages = useVisitorStore((s) => s.pages);
+  const localDevices = useVisitorStore((s) => s.devices);
   const recordPageVisit = useVisitorStore((s) => s.recordPageVisit);
 
-  // Record current page visit locally and remotely (if Redis/KV is configured)
+  // Record current page visit & unique device locally + remotely (if Redis/KV is configured)
   useEffect(() => {
     const label = formatRouteLabel(pathname);
-    recordPageVisit(pathname, label);
+    const deviceLabel = detectDeviceLabel();
+    const activeDeviceId = recordPageVisit(pathname, label, deviceLabel);
 
     let active = true;
     fetch("/api/visitors", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ path: pathname }),
+      body: JSON.stringify({
+        path: pathname,
+        deviceId: activeDeviceId,
+        deviceLabel,
+      }),
     })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
@@ -93,15 +118,24 @@ export default function VisitorButton() {
               typeof data.totalVisitors === "number" ? data.totalVisitors : null,
             dailyVisitors:
               typeof data.dailyVisitors === "number" ? data.dailyVisitors : null,
+            uniqueDevicesToday:
+              typeof data.uniqueDevicesToday === "number"
+                ? data.uniqueDevicesToday
+                : null,
+            totalUniqueDevices:
+              typeof data.totalUniqueDevices === "number"
+                ? data.totalUniqueDevices
+                : null,
             pageCounts:
               data.pageCounts && typeof data.pageCounts === "object"
                 ? data.pageCounts
                 : {},
+            deviceList: Array.isArray(data.deviceList) ? data.deviceList : [],
           });
         }
       })
       .catch(() => {
-        // Keep local daily page visit log when offline or unconfigured
+        // Keep local daily device & page visit log when offline or unconfigured
       });
 
     return () => {
@@ -139,6 +173,22 @@ export default function VisitorButton() {
     return isTodayData && localDailyVisits > 0 ? localDailyVisits : 1;
   }, [isMounted, globalStats, isTodayData, localDailyVisits]);
 
+  const deviceEntries = useMemo(() => {
+    if (globalStats.configured && globalStats.deviceList.length > 0) {
+      return globalStats.deviceList;
+    }
+    if (!isTodayData) return [];
+    return Object.values(localDevices).sort((a, b) => b.lastSeenAt - a.lastSeenAt);
+  }, [globalStats, isTodayData, localDevices]);
+
+  const displayUniqueDevices = useMemo(() => {
+    if (!isMounted) return 1;
+    if (globalStats.configured && globalStats.uniqueDevicesToday !== null) {
+      return globalStats.uniqueDevicesToday;
+    }
+    return deviceEntries.length > 0 ? deviceEntries.length : 1;
+  }, [isMounted, globalStats, deviceEntries.length]);
+
   const pageEntries = useMemo(() => {
     if (globalStats.configured && Object.keys(globalStats.pageCounts).length > 0) {
       return Object.entries(globalStats.pageCounts)
@@ -160,40 +210,40 @@ export default function VisitorButton() {
       <button
         type="button"
         onClick={() => setIsOpen((o) => !o)}
-        aria-label={`Daily page visits: ${displayDailyCount}`}
+        aria-label={`Unique devices today: ${displayUniqueDevices}, daily page visits: ${displayDailyCount}`}
         aria-expanded={isOpen}
-        title="Daily Page Visits & Visitor Activity"
+        title="Unique Devices & Daily Page Visits"
         className={cn(
           "inline-flex h-9 sm:h-11 items-center gap-1 sm:gap-1.5 rounded-full border border-amber-900/10 bg-surface-container-low px-2 sm:px-3 text-label-xs sm:text-label-sm font-semibold text-on-surface transition-all hover:bg-surface-container-high hover:text-primary active:scale-95",
           isOpen && "bg-surface-container-high text-primary ring-1 ring-primary/20"
         )}
       >
         <span className="h-2 w-2 rounded-full bg-whatsapp-emerald animate-pulse shrink-0" />
-        <Icon name="visibility" className="text-[18px] text-primary shrink-0" />
-        <span className="tabular-nums font-bold">{displayDailyCount}</span>
+        <Icon name="devices" className="text-[17px] text-primary shrink-0" />
+        <span className="tabular-nums font-bold">{displayUniqueDevices}</span>
         <span className="hidden xl:inline text-label-xs text-on-surface-variant">
-          Today
+          {displayUniqueDevices === 1 ? "Device" : "Devices"}
         </span>
       </button>
 
       {isOpen && (
         <div
           role="dialog"
-          aria-label="Daily Page Visits"
-          className="fixed inset-x-4 top-20 z-50 rounded-2xl bg-pure-parchment p-4 shadow-2xl border border-amber-900/15 text-on-surface sm:absolute sm:inset-x-auto sm:right-0 sm:top-13 sm:w-88"
+          aria-label="Unique Devices and Daily Page Visits"
+          className="fixed inset-x-4 top-20 z-50 rounded-2xl bg-pure-parchment p-4 shadow-2xl border border-amber-900/15 text-on-surface sm:absolute sm:inset-x-auto sm:right-0 sm:top-13 sm:w-96"
         >
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-surface-container">
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-golden-sand/70 text-primary">
-                <Icon name="analytics" className="text-[18px]" />
+                <Icon name="devices" className="text-[18px]" />
               </div>
               <div>
                 <p className="text-label-sm font-bold text-primary">
-                  Daily Page Visits
+                  Unique Devices &amp; Daily Visits
                 </p>
                 <p className="text-[11px] text-on-surface-variant">
                   {todayKey || "Today"} •{" "}
-                  {globalStats.configured ? "Global live stats" : "Your daily activity"}
+                  {globalStats.configured ? "Global live users" : "Current device"}
                 </p>
               </div>
             </div>
@@ -201,38 +251,164 @@ export default function VisitorButton() {
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              aria-label="Close daily page visits"
+              aria-label="Close unique devices panel"
               className="flex h-7 w-7 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container"
             >
               <Icon name="close" className="text-[16px]" />
             </button>
           </div>
 
-          {/* Summary Strip */}
+          {/* Clickable Summary Cards */}
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <div className="rounded-xl bg-surface-container-low p-2.5 border border-amber-900/5">
+            <button
+              type="button"
+              onClick={() => setActiveTab("devices")}
+              className={cn(
+                "rounded-xl p-2.5 border text-left transition-all",
+                activeTab === "devices"
+                  ? "bg-golden-sand/40 border-primary/30 shadow-xs"
+                  : "bg-surface-container-low border-amber-900/5 hover:bg-surface-container"
+              )}
+            >
+              <span className="block text-[10px] uppercase tracking-wider text-on-surface-variant font-semibold">
+                Unique Devices
+              </span>
+              <span className="font-display text-title-lg font-bold text-botanical-forest">
+                {displayUniqueDevices.toLocaleString("en-IN")}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("pages")}
+              className={cn(
+                "rounded-xl p-2.5 border text-left transition-all",
+                activeTab === "pages"
+                  ? "bg-golden-sand/40 border-primary/30 shadow-xs"
+                  : "bg-surface-container-low border-amber-900/5 hover:bg-surface-container"
+              )}
+            >
               <span className="block text-[10px] uppercase tracking-wider text-on-surface-variant font-semibold">
                 Today&apos;s Views
               </span>
               <span className="font-display text-title-lg font-bold text-primary">
                 {displayDailyCount.toLocaleString("en-IN")}
               </span>
-            </div>
-            <div className="rounded-xl bg-surface-container-low p-2.5 border border-amber-900/5">
-              <span className="block text-[10px] uppercase tracking-wider text-on-surface-variant font-semibold">
-                {globalStats.configured ? "Total Global Visits" : "Pages Visited"}
-              </span>
-              <span className="font-display text-title-lg font-bold text-botanical-forest">
-                {globalStats.configured && globalStats.totalVisitors !== null
-                  ? globalStats.totalVisitors.toLocaleString("en-IN")
-                  : pageEntries.length}
-              </span>
-            </div>
+            </button>
           </div>
 
-          {/* Visited Pages List */}
+          {/* Tab Switcher */}
+          <div className="mt-3 flex items-center gap-1.5 rounded-full bg-surface-container p-1">
+            <button
+              type="button"
+              onClick={() => setActiveTab("devices")}
+              className={cn(
+                "flex-1 rounded-full px-3 py-1 text-label-xs font-bold transition-colors",
+                activeTab === "devices"
+                  ? "bg-botanical-forest text-pure-parchment shadow-xs"
+                  : "text-on-surface-variant hover:text-primary"
+              )}
+            >
+              Unique Devices ({displayUniqueDevices})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("pages")}
+              className={cn(
+                "flex-1 rounded-full px-3 py-1 text-label-xs font-bold transition-colors",
+                activeTab === "pages"
+                  ? "bg-roasted-terracotta text-pure-parchment shadow-xs"
+                  : "text-on-surface-variant hover:text-primary"
+              )}
+            >
+              Daily Pages ({pageEntries.length})
+            </button>
+          </div>
+
+          {/* List Content */}
           <div className="mt-3 max-h-64 space-y-1.5 overflow-y-auto pr-1">
-            {pageEntries.length === 0 ? (
+            {activeTab === "devices" ? (
+              deviceEntries.length === 0 ? (
+                <p className="py-5 text-center text-body-sm text-on-surface-variant">
+                  Active devices will appear here automatically.
+                </p>
+              ) : (
+                deviceEntries.map((dev) => {
+                  const isYou = dev.deviceId === currentDeviceId;
+                  const isExpanded = expandedDeviceId === dev.deviceId;
+                  return (
+                    <div
+                      key={dev.deviceId}
+                      className={cn(
+                        "rounded-xl border transition-colors overflow-hidden",
+                        isYou
+                          ? "bg-golden-sand/30 border-primary/25"
+                          : "bg-surface-container-low/70 border-amber-900/5"
+                      )}
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedDeviceId(isExpanded ? null : dev.deviceId)
+                        }
+                        aria-expanded={isExpanded}
+                        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-surface-container/60 transition-colors"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pure-parchment text-primary border border-amber-900/10">
+                            <Icon
+                              name={getDeviceIcon(dev.deviceLabel)}
+                              className="text-[17px]"
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate text-label-sm font-bold text-on-surface flex items-center gap-1.5">
+                              <span className="truncate">{dev.deviceLabel}</span>
+                              {isYou && (
+                                <span className="rounded-full bg-botanical-forest px-1.5 py-0.5 text-[9px] font-bold uppercase text-pure-parchment shrink-0">
+                                  You
+                                </span>
+                              )}
+                            </p>
+                            <p className="truncate text-[11px] text-on-surface-variant">
+                              ID: {dev.deviceId} • {formatVisitTime(dev.lastSeenAt)}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="rounded-full bg-pure-parchment px-2 py-0.5 text-label-xs font-bold text-primary border border-amber-900/10">
+                            {dev.visits} {dev.visits === 1 ? "visit" : "visits"}
+                          </span>
+                          <Icon
+                            name={isExpanded ? "expand_less" : "expand_more"}
+                            className="text-[18px] text-on-surface-variant"
+                          />
+                        </div>
+                      </button>
+
+                      {isExpanded && (
+                        <div className="border-t border-amber-900/10 bg-pure-parchment/80 px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
+                          <span className="text-on-surface-variant truncate">
+                            Last viewed:{" "}
+                            <strong className="text-on-surface">
+                              {formatRouteLabel(dev.lastPath)}
+                            </strong>
+                          </span>
+                          <Link
+                            href={dev.lastPath}
+                            onClick={() => setIsOpen(false)}
+                            className="inline-flex shrink-0 items-center gap-1 font-bold text-primary hover:underline"
+                          >
+                            <span>Open Page</span>
+                            <Icon name="arrow_forward" className="text-[13px]" />
+                          </Link>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )
+            ) : pageEntries.length === 0 ? (
               <p className="py-5 text-center text-body-sm text-on-surface-variant">
                 Browsing pages will appear here automatically.
               </p>
@@ -276,11 +452,11 @@ export default function VisitorButton() {
             )}
           </div>
 
-          {!globalStats.configured && (
-            <p className="mt-3 pt-2.5 border-t border-surface-container text-[11px] text-on-surface-variant leading-snug">
-              Showing your daily page activity. Connect Vercel KV / Upstash Redis in Vercel settings for shared global counts across all visitors.
-            </p>
-          )}
+          <p className="mt-3 pt-2.5 border-t border-surface-container text-[11px] text-on-surface-variant leading-snug">
+            {globalStats.configured && globalStats.totalUniqueDevices !== null
+              ? `All-time unique devices: ${globalStats.totalUniqueDevices.toLocaleString("en-IN")} • Total visits: ${(globalStats.totalVisitors ?? 0).toLocaleString("en-IN")}`
+              : "Showing your unique device activity today. Connect Vercel KV / Upstash Redis for shared counts across all global users."}
+          </p>
         </div>
       )}
     </div>
