@@ -1,10 +1,12 @@
 "use client";
 
+import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Icon from "@/components/common/Icon";
 import { IMAGES } from "@/constants/images";
 import { useVariantSelection } from "@/hooks/use-variant-selection";
+import { useWishlistStore } from "@/store/wishlist-store";
 import { cn } from "@/lib/utils";
 import type { CatalogProduct } from "@/types/catalog";
 
@@ -20,6 +22,7 @@ export default function ProductQuickViewModal({
   onClose,
 }: ProductQuickViewModalProps) {
   const imageSrc = product ? IMAGES.catalog[product.image] : "";
+  const recordView = useWishlistStore((s) => s.recordView);
   const {
     isMultiSelect,
     selectedIds,
@@ -31,6 +34,19 @@ export default function ProductQuickViewModal({
     handleAddToCart,
     whatsappHref,
   } = useVariantSelection(product, imageSrc);
+
+  useEffect(() => {
+    if (!isOpen || !product || !product.variants[0]) return;
+    const first = product.variants[0];
+    recordView({
+      slug: product.slug,
+      name: product.name,
+      price: first.price,
+      variantId: first.id,
+      variantLabel: first.label,
+      image: imageSrc,
+    });
+  }, [isOpen, product, imageSrc, recordView]);
 
   if (!isOpen || !product || !activeVariant) return null;
 

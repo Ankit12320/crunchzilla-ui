@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Icon from "@/components/common/Icon";
@@ -8,14 +8,26 @@ import ProductQuickViewModal from "@/components/shop/ProductQuickViewModal";
 import { IMAGES } from "@/constants/images";
 import { PRIMARY_BADGE_STYLES, SECONDARY_BADGE_STYLES } from "@/constants/shop";
 import { useVariantSelection } from "@/hooks/use-variant-selection";
+import { useToastStore } from "@/store/toast-store";
+import { useWishlistStore } from "@/store/wishlist-store";
 import { cn } from "@/lib/utils";
 import type { CatalogProduct } from "@/types/catalog";
 
+const subscribe = () => () => {};
+
 export default function CatalogProductCard({ product }: { product: CatalogProduct }) {
-  const [wishlisted, setWishlisted] = useState(false);
+  const isMounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  );
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
+  const wishlist = useWishlistStore((s) => s.wishlist);
+  const toggleWishlist = useWishlistStore((s) => s.toggleWishlist);
+  const showToast = useToastStore((s) => s.show);
 
   const image = IMAGES.catalog[product.image];
+  const wishlisted = isMounted && wishlist.some((i) => i.slug === product.slug);
   const {
     isMultiSelect,
     selectedIds,
@@ -27,6 +39,22 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
     handleAddToCart,
     whatsappHref,
   } = useVariantSelection(product, image);
+
+  const handleToggleWishlist = () => {
+    const added = toggleWishlist({
+      slug: product.slug,
+      name: product.name,
+      price: variant.price,
+      variantId: variant.id,
+      variantLabel: variant.label,
+      image,
+    });
+    showToast(
+      added
+        ? `Saved ${product.name} to your Wishlist!`
+        : `Removed ${product.name} from your Wishlist.`
+    );
+  };
 
   return (
     <>
@@ -105,10 +133,10 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
             type="button"
             aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
             aria-pressed={wishlisted}
-            onClick={() => setWishlisted((w) => !w)}
+            onClick={handleToggleWishlist}
             className={cn(
               "absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-pure-parchment/90 shadow-sm backdrop-blur-sm transition-colors hover:text-primary z-10",
-              wishlisted ? "text-primary" : "text-on-surface-variant"
+              wishlisted ? "text-roasted-terracotta" : "text-on-surface-variant"
             )}
           >
             <Icon name="favorite" filled={wishlisted} className="text-[18px]" />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Icon from "@/components/common/Icon";
@@ -9,8 +9,12 @@ import { IMAGES } from "@/constants/images";
 import { PRIMARY_BADGE_STYLES, SECONDARY_BADGE_STYLES } from "@/constants/shop";
 import { SITE } from "@/constants/site";
 import { useVariantSelection } from "@/hooks/use-variant-selection";
+import { useToastStore } from "@/store/toast-store";
+import { useWishlistStore } from "@/store/wishlist-store";
 import { cn } from "@/lib/utils";
 import type { CatalogProduct } from "@/types/catalog";
+
+const subscribe = () => () => {};
 
 const PRODUCT_HERITAGE_INFO: Record<
   string,
@@ -160,9 +164,19 @@ export default function ProductDetailView({
   product: CatalogProduct;
   relatedProducts: CatalogProduct[];
 }) {
+  const isMounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  );
   const [activeTab, setActiveTab] = useState<"heritage" | "nutrition" | "delivery">("heritage");
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const touchStartX = useRef<number | null>(null);
+  const wishlist = useWishlistStore((s) => s.wishlist);
+  const toggleWishlist = useWishlistStore((s) => s.toggleWishlist);
+  const recordView = useWishlistStore((s) => s.recordView);
+  const showToast = useToastStore((s) => s.show);
+  const wishlisted = isMounted && wishlist.some((i) => i.slug === product.slug);
   const heritage = PRODUCT_HERITAGE_INFO[product.slug] ?? {
     origin: "Bihar, India",
     tradition: product.description,
@@ -223,6 +237,37 @@ export default function ProductDetailView({
     handleAddToCart,
     whatsappHref,
   } = useVariantSelection(product, galleryImages[0].src);
+
+  const firstGallerySrc = galleryImages[0].src;
+  const firstVariant = product.variants[0];
+
+  useEffect(() => {
+    if (!firstVariant) return;
+    recordView({
+      slug: product.slug,
+      name: product.name,
+      price: firstVariant.price,
+      variantId: firstVariant.id,
+      variantLabel: firstVariant.label,
+      image: firstGallerySrc,
+    });
+  }, [product.slug, product.name, firstVariant, firstGallerySrc, recordView]);
+
+  const handleToggleWishlist = () => {
+    const added = toggleWishlist({
+      slug: product.slug,
+      name: product.name,
+      price: variant.price,
+      variantId: variant.id,
+      variantLabel: variant.label,
+      image: firstGallerySrc,
+    });
+    showToast(
+      added
+        ? `Saved ${product.name} to your Wishlist!`
+        : `Removed ${product.name} from your Wishlist.`
+    );
+  };
 
   const currentImage = galleryImages[selectedImageIndex] ?? galleryImages[0];
 
@@ -436,9 +481,24 @@ export default function ProductDetailView({
                 </div>
               </div>
 
-              <h1 className="mt-2 font-display text-headline-lg-mobile font-bold tracking-tight text-on-surface md:text-headline-lg">
-                {product.name}
-              </h1>
+              <div className="mt-2 flex items-start justify-between gap-3">
+                <h1 className="font-display text-headline-lg-mobile font-bold tracking-tight text-on-surface md:text-headline-lg">
+                  {product.name}
+                </h1>
+                <button
+                  type="button"
+                  onClick={handleToggleWishlist}
+                  aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
+                  aria-pressed={wishlisted}
+                  title={wishlisted ? "Saved in Wishlist" : "Save to Wishlist"}
+                  className={cn(
+                    "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-amber-900/10 bg-pure-parchment shadow-xs transition-all hover:scale-105 active:scale-95",
+                    wishlisted ? "text-roasted-terracotta" : "text-on-surface-variant hover:text-primary"
+                  )}
+                >
+                  <Icon name="favorite" filled={wishlisted} className="text-[22px]" />
+                </button>
+              </div>
 
               <p className="mt-3 text-body-lg text-on-surface-variant leading-relaxed">
                 {product.description}

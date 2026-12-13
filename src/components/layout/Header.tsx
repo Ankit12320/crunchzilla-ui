@@ -4,6 +4,8 @@ import Icon from "@/components/common/Icon";
 //import AnnouncementBar from "@/components/layout/AnnouncementBar";
 import CartButton from "@/components/layout/CartButton";
 import AccountButton from "@/components/layout/AccountButton";
+import VisitorButton from "@/components/layout/VisitorButton";
+import WishlistButton from "@/components/layout/WishlistButton";
 import MobileNav from "@/components/layout/MobileNav";
 import NavLinks from "@/components/layout/NavLinks";
 import { IMAGES } from "@/constants/images";
@@ -14,13 +16,13 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 bg-surface/90 border-b border-surface-container-high/60 shadow-premium-sm backdrop-blur-xl pt-[env(safe-area-inset-top,0px)] transition-all">
       {/* //<AnnouncementBar /> */}
-      <div className="container-page flex h-20 items-center justify-between gap-4 sm:gap-6">
+      <div className="container-page flex h-20 items-center justify-between gap-2 sm:gap-6">
         <Link
           href="/"
-          className="group flex items-center gap-3 transition-opacity hover:opacity-95"
+          className="group flex items-center gap-2 sm:gap-3 transition-opacity hover:opacity-95 min-w-0"
           aria-label="Crunchzilla Homepage"
         >
-          <div className="relative h-11 w-11 sm:h-12 sm:w-12 shrink-0 overflow-hidden rounded-full shadow-xs ring-1 ring-black/5 bg-surface-container-low transition-transform duration-200 group-hover:scale-105">
+          <div className="relative h-10 w-10 sm:h-12 sm:w-12 shrink-0 overflow-hidden rounded-full shadow-xs ring-1 ring-black/5 bg-surface-container-low transition-transform duration-200 group-hover:scale-105">
             <Image
               src={IMAGES.brand.logo}
               alt="Crunchzilla – Authentic & Healthy Products from Bihar"
@@ -30,8 +32,8 @@ export default function Header() {
               className="h-full w-full object-cover"
             />
           </div>
-          <span className="flex flex-col">
-            <span className="font-display text-headline-sm font-bold tracking-tight text-primary transition-colors group-hover:text-roasted-terracotta">
+          <span className="flex flex-col min-w-0">
+            <span className="font-display text-title-md sm:text-headline-sm font-bold tracking-tight text-primary transition-colors group-hover:text-roasted-terracotta truncate">
               {SITE.name}
             </span>
             <span className="hidden sm:inline text-label-xs font-semibold uppercase tracking-wider text-spiced-tangerine">
@@ -42,7 +44,7 @@ export default function Header() {
 
         <NavLinks className="hidden items-center gap-2 lg:flex" />
 
-        <div className="flex items-center gap-2 sm:gap-4">
+        <div className="flex items-center gap-0.5 sm:gap-2.5 shrink-0">
           <a
             href={whatsappLink()}
             target="_blank"
@@ -52,7 +54,9 @@ export default function Header() {
             <Icon name="chat" className="text-[18px]" />
             WhatsApp Order
           </a>
+          <VisitorButton />
           <AccountButton />
+          <WishlistButton />
           <CartButton />
           <MobileNav />
         </div>
