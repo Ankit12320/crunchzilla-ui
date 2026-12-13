@@ -253,7 +253,7 @@ export default function VisitorButton() {
         <span className="h-2 w-2 rounded-full bg-whatsapp-emerald animate-pulse shrink-0" />
         <Icon name="groups" className="text-[17px] text-primary shrink-0" />
         <span className="tabular-nums font-bold">{displayTotalUsers.toLocaleString("en-IN")}</span>
-        <span className="hidden lg:inline text-label-xs text-on-surface-variant">
+        <span className="hidden 2xl:inline text-label-xs text-on-surface-variant">
           {displayTotalUsers === 1 ? "Visitor" : "Visitors"}
         </span>
       </button>

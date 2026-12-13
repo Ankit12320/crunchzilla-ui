@@ -24,7 +24,7 @@ export default function NavLinks({ className, onNavigate }: NavLinksProps) {
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative whitespace-nowrap rounded-full px-3.5 py-1.5 text-label-lg font-semibold transition-all duration-200 active:scale-95",
+              "relative whitespace-nowrap rounded-full px-2.5 py-1.5 text-label-md xl:px-3 2xl:px-3.5 2xl:text-label-lg font-semibold transition-all duration-200 active:scale-95",
               active
                 ? "bg-primary text-pure-parchment shadow-xs"
                 : "text-on-surface-variant hover:text-primary hover:bg-surface-container"
