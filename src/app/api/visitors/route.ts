@@ -2,9 +2,20 @@ import { NextRequest, NextResponse } from "next/server";
 
 const TOTAL_KEY = "crunchzilla:visitors:total";
 const ALL_DEVICES_KEY = "crunchzilla:visitors:devices:all";
+const CLOUD_COUNTER_BASE = "https://abacus.jasoncameron.dev";
+const CLOUD_NAMESPACE = "crunchzilla-in";
 
 function getTodayDateKey(): string {
-  return new Date().toISOString().slice(0, 10);
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
 }
 
 function getDailyKey(date: string): string {
@@ -127,11 +138,207 @@ const UNCONFIGURED_PAYLOAD = {
   deviceList: [],
 };
 
-/** GET /api/visitors — returns global total, daily, and unique device stats when Redis/KV is configured. */
+interface FallbackMemoryStore {
+  totalVisitors: number;
+  totalUniqueDevices: number;
+  allDeviceIds: Set<string>;
+  daily: Record<
+    string,
+    {
+      dailyVisitors: number;
+      deviceIds: Set<string>;
+      pages: Record<string, number>;
+      devices: Record<string, DeviceMeta>;
+    }
+  >;
+}
+
+const globalForVisitors = globalThis as unknown as {
+  __crunchzillaVisitorMem?: FallbackMemoryStore;
+};
+
+function getMemoryStore(today: string) {
+  if (!globalForVisitors.__crunchzillaVisitorMem) {
+    globalForVisitors.__crunchzillaVisitorMem = {
+      totalVisitors: 0,
+      totalUniqueDevices: 0,
+      allDeviceIds: new Set<string>(),
+      daily: {},
+    };
+  }
+  const store = globalForVisitors.__crunchzillaVisitorMem;
+  if (!store.daily[today]) {
+    // Keep only current date in memory to prevent unbounded growth
+    store.daily = {
+      [today]: {
+        dailyVisitors: 0,
+        deviceIds: new Set<string>(),
+        pages: {},
+        devices: {},
+      },
+    };
+  }
+  return { store, day: store.daily[today] };
+}
+
+async function callCloudCounter(
+  action: "get" | "hit",
+  key: string
+): Promise<number | null> {
+  try {
+    const res = await fetch(`${CLOUD_COUNTER_BASE}/${action}/${CLOUD_NAMESPACE}/${key}`, {
+      method: "GET",
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) return res.status === 404 ? 0 : null;
+    const data = (await res.json()) as { value?: unknown };
+    const val = Number(data?.value);
+    return Number.isFinite(val) ? val : null;
+  } catch {
+    return null;
+  }
+}
+
+async function handleCloudGet() {
+  const today = getTodayDateKey();
+  const { store, day } = getMemoryStore(today);
+
+  const [cloudTotalVisits, cloudDailyVisits, cloudTotalUsers, cloudDailyUsers] =
+    await Promise.all([
+      callCloudCounter("get", "total-visits"),
+      callCloudCounter("get", `daily-visits-${today}`),
+      callCloudCounter("get", "total-users"),
+      callCloudCounter("get", `daily-users-${today}`),
+    ]);
+
+  const totalVisitors = Math.max(cloudTotalVisits ?? 0, store.totalVisitors);
+  const dailyVisitors = Math.max(cloudDailyVisits ?? 0, day.dailyVisitors);
+  const uniqueDevicesToday = Math.max(
+    cloudDailyUsers ?? 0,
+    day.deviceIds.size
+  );
+  const totalUniqueDevices = Math.max(
+    cloudTotalUsers ?? 0,
+    store.totalUniqueDevices,
+    uniqueDevicesToday
+  );
+
+  const deviceList = Object.values(day.devices)
+    .sort((a, b) => b.lastSeenAt - a.lastSeenAt)
+    .slice(0, 50);
+
+  return NextResponse.json({
+    configured: true,
+    totalVisitors: Math.max(totalVisitors, totalUniqueDevices),
+    dailyVisitors: Math.max(dailyVisitors, uniqueDevicesToday),
+    uniqueDevicesToday,
+    totalUniqueDevices,
+    pageCounts: day.pages,
+    deviceList,
+  });
+}
+
+async function handleCloudPost(options: {
+  path: string;
+  deviceId: string;
+  deviceLabel: string;
+  isNewUser: boolean;
+  isNewUserToday: boolean;
+}) {
+  const today = getTodayDateKey();
+  const { store, day } = getMemoryStore(today);
+
+  store.totalVisitors += 1;
+  day.dailyVisitors += 1;
+  day.pages[options.path] = (day.pages[options.path] ?? 0) + 1;
+
+  let shouldCountNewGlobalUser = options.isNewUser;
+  let shouldCountNewDailyUser = options.isNewUserToday;
+
+  if (options.deviceId) {
+    if (!store.allDeviceIds.has(options.deviceId)) {
+      store.allDeviceIds.add(options.deviceId);
+    } else if (options.isNewUser) {
+      shouldCountNewGlobalUser = false;
+    }
+
+    if (!day.deviceIds.has(options.deviceId)) {
+      day.deviceIds.add(options.deviceId);
+    } else if (options.isNewUserToday) {
+      shouldCountNewDailyUser = false;
+    }
+
+    const prevDevice = day.devices[options.deviceId];
+    day.devices[options.deviceId] = {
+      deviceId: options.deviceId,
+      deviceLabel: options.deviceLabel,
+      visits: (prevDevice?.visits ?? 0) + 1,
+      lastPath: options.path,
+      lastSeenAt: Date.now(),
+    };
+  }
+
+  if (shouldCountNewGlobalUser) {
+    store.totalUniqueDevices = Math.max(
+      store.totalUniqueDevices + 1,
+      store.allDeviceIds.size
+    );
+  }
+
+  const [cloudTotalVisits, cloudDailyVisits, cloudTotalUsers, cloudDailyUsers] =
+    await Promise.all([
+      callCloudCounter("hit", "total-visits"),
+      callCloudCounter("hit", `daily-visits-${today}`),
+      callCloudCounter(shouldCountNewGlobalUser ? "hit" : "get", "total-users"),
+      callCloudCounter(
+        shouldCountNewDailyUser ? "hit" : "get",
+        `daily-users-${today}`
+      ),
+    ]);
+
+  const uniqueDevicesToday = Math.max(
+    cloudDailyUsers ?? 0,
+    day.deviceIds.size,
+    1
+  );
+  const totalUniqueDevices = Math.max(
+    cloudTotalUsers ?? 0,
+    store.totalUniqueDevices,
+    uniqueDevicesToday,
+    1
+  );
+  const totalVisitors = Math.max(
+    cloudTotalVisits ?? 0,
+    store.totalVisitors,
+    totalUniqueDevices
+  );
+  const dailyVisitors = Math.max(
+    cloudDailyVisits ?? 0,
+    day.dailyVisitors,
+    uniqueDevicesToday
+  );
+
+  const deviceList = Object.values(day.devices)
+    .sort((a, b) => b.lastSeenAt - a.lastSeenAt)
+    .slice(0, 50);
+
+  return NextResponse.json({
+    configured: true,
+    totalVisitors,
+    dailyVisitors,
+    uniqueDevicesToday,
+    totalUniqueDevices,
+    pageCounts: day.pages,
+    deviceList,
+  });
+}
+
+/** GET /api/visitors — returns global total, daily, and unique device stats (Redis/KV or Cloud Counter). */
 export async function GET() {
   const config = getRedisConfig();
   if (!config) {
-    return NextResponse.json(UNCONFIGURED_PAYLOAD);
+    return handleCloudGet();
   }
 
   try {
@@ -165,27 +372,39 @@ export async function GET() {
   }
 }
 
-/** POST /api/visitors — increments global total, daily page count, and unique device stats when Redis/KV is configured. */
+/** POST /api/visitors — increments global total, daily page count, and unique device stats (Redis/KV or Cloud Counter). */
 export async function POST(request: NextRequest) {
-  const config = getRedisConfig();
-  if (!config) {
-    return NextResponse.json(UNCONFIGURED_PAYLOAD);
-  }
-
   let path = "/";
   let deviceId = "";
   let deviceLabel = "Web Browser";
+  let isNewUser = false;
+  let isNewUserToday = false;
   try {
     const body = (await request.json()) as {
       path?: unknown;
       deviceId?: unknown;
       deviceLabel?: unknown;
+      isNewUser?: unknown;
+      isNewUserToday?: unknown;
     };
     path = sanitizePath(body?.path);
     deviceId = sanitizeDeviceId(body?.deviceId);
     deviceLabel = sanitizeDeviceLabel(body?.deviceLabel);
+    isNewUser = body?.isNewUser === true;
+    isNewUserToday = body?.isNewUserToday === true;
   } catch {
     path = "/";
+  }
+
+  const config = getRedisConfig();
+  if (!config) {
+    return handleCloudPost({
+      path,
+      deviceId,
+      deviceLabel,
+      isNewUser,
+      isNewUserToday,
+    });
   }
 
   try {

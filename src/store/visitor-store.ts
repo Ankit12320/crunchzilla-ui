@@ -21,10 +21,13 @@ interface VisitorState {
   deviceId: string;
   date: string;
   dailyVisits: number;
+  hasSyncedGlobalUser: boolean;
+  syncedDate: string;
   pages: Record<string, DailyPageVisit>;
   devices: Record<string, UniqueDeviceRecord>;
   ensureDeviceId: () => string;
   recordPageVisit: (path: string, label: string, deviceLabel: string) => string;
+  markGlobalSynced: (dateKey: string) => void;
 }
 
 export function getTodayKey(): string {
@@ -69,6 +72,8 @@ export const useVisitorStore = create<VisitorState>()(
       deviceId: "",
       date: getTodayKey(),
       dailyVisits: 0,
+      hasSyncedGlobalUser: false,
+      syncedDate: "",
       pages: {},
       devices: {},
       ensureDeviceId: () => {
@@ -118,6 +123,12 @@ export const useVisitorStore = create<VisitorState>()(
 
         return activeDeviceId;
       },
+      markGlobalSynced: (dateKey) => {
+        set({
+          hasSyncedGlobalUser: true,
+          syncedDate: dateKey,
+        });
+      },
     }),
     {
       name: "crunchzilla-daily-visitors",
@@ -125,6 +136,8 @@ export const useVisitorStore = create<VisitorState>()(
         deviceId: state.deviceId,
         date: state.date,
         dailyVisits: state.dailyVisits,
+        hasSyncedGlobalUser: state.hasSyncedGlobalUser,
+        syncedDate: state.syncedDate,
         pages: state.pages,
         devices: state.devices,
       }),

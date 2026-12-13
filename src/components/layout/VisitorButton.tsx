@@ -84,6 +84,7 @@ export default function VisitorButton() {
     deviceList: [],
   });
   const containerRef = useRef<HTMLDivElement>(null);
+  const lastPostedRef = useRef<string>("");
   const pathname = usePathname() || "/";
 
   const currentDeviceId = useVisitorStore((s) => s.deviceId);
@@ -92,9 +93,19 @@ export default function VisitorButton() {
   const localPages = useVisitorStore((s) => s.pages);
   const localDevices = useVisitorStore((s) => s.devices);
   const recordPageVisit = useVisitorStore((s) => s.recordPageVisit);
+  const markGlobalSynced = useVisitorStore((s) => s.markGlobalSynced);
 
-  // Record current page visit & unique device locally + remotely (if Redis/KV is configured)
+  // Record current page visit & unique user/device locally + globally
   useEffect(() => {
+    const today = getTodayKey();
+    const postKey = `${today}:${pathname}`;
+    if (lastPostedRef.current === postKey) return;
+    lastPostedRef.current = postKey;
+
+    const snapshot = useVisitorStore.getState();
+    const isNewUser = !snapshot.hasSyncedGlobalUser;
+    const isNewUserToday = snapshot.syncedDate !== today;
+
     const label = formatRouteLabel(pathname);
     const deviceLabel = detectDeviceLabel();
     const activeDeviceId = recordPageVisit(pathname, label, deviceLabel);
@@ -107,11 +118,16 @@ export default function VisitorButton() {
         path: pathname,
         deviceId: activeDeviceId,
         deviceLabel,
+        isNewUser,
+        isNewUserToday,
       }),
     })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (active && data && typeof data.configured === "boolean") {
+          if (data.configured) {
+            markGlobalSynced(today);
+          }
           setGlobalStats({
             configured: data.configured,
             totalVisitors:
@@ -135,13 +151,13 @@ export default function VisitorButton() {
         }
       })
       .catch(() => {
-        // Keep local daily device & page visit log when offline or unconfigured
+        // Keep local daily device & page visit log when offline
       });
 
     return () => {
       active = false;
     };
-  }, [pathname, recordPageVisit]);
+  }, [pathname, recordPageVisit, markGlobalSynced]);
 
   // Close popover on outside click or Escape
   useEffect(() => {
@@ -189,6 +205,22 @@ export default function VisitorButton() {
     return deviceEntries.length > 0 ? deviceEntries.length : 1;
   }, [isMounted, globalStats, deviceEntries.length]);
 
+  const displayTotalUsers = useMemo(() => {
+    if (!isMounted) return 1;
+    if (globalStats.configured && globalStats.totalUniqueDevices !== null) {
+      return Math.max(globalStats.totalUniqueDevices, displayUniqueDevices);
+    }
+    return displayUniqueDevices;
+  }, [isMounted, globalStats, displayUniqueDevices]);
+
+  const displayTotalVisits = useMemo(() => {
+    if (!isMounted) return 1;
+    if (globalStats.configured && globalStats.totalVisitors !== null) {
+      return Math.max(globalStats.totalVisitors, displayDailyCount, displayTotalUsers);
+    }
+    return displayDailyCount;
+  }, [isMounted, globalStats, displayDailyCount, displayTotalUsers]);
+
   const pageEntries = useMemo(() => {
     if (globalStats.configured && Object.keys(globalStats.pageCounts).length > 0) {
       return Object.entries(globalStats.pageCounts)
@@ -210,40 +242,40 @@ export default function VisitorButton() {
       <button
         type="button"
         onClick={() => setIsOpen((o) => !o)}
-        aria-label={`Unique devices today: ${displayUniqueDevices}, daily page visits: ${displayDailyCount}`}
+        aria-label={`Total website visitors: ${displayTotalUsers}, today's users: ${displayUniqueDevices}, today's views: ${displayDailyCount}`}
         aria-expanded={isOpen}
-        title="Unique Devices & Daily Page Visits"
+        title="Website Visitors & Live Traffic"
         className={cn(
           "inline-flex h-9 sm:h-11 items-center gap-1 sm:gap-1.5 rounded-full border border-amber-900/10 bg-surface-container-low px-2 sm:px-3 text-label-xs sm:text-label-sm font-semibold text-on-surface transition-all hover:bg-surface-container-high hover:text-primary active:scale-95",
           isOpen && "bg-surface-container-high text-primary ring-1 ring-primary/20"
         )}
       >
         <span className="h-2 w-2 rounded-full bg-whatsapp-emerald animate-pulse shrink-0" />
-        <Icon name="devices" className="text-[17px] text-primary shrink-0" />
-        <span className="tabular-nums font-bold">{displayUniqueDevices}</span>
-        <span className="hidden xl:inline text-label-xs text-on-surface-variant">
-          {displayUniqueDevices === 1 ? "Device" : "Devices"}
+        <Icon name="groups" className="text-[17px] text-primary shrink-0" />
+        <span className="tabular-nums font-bold">{displayTotalUsers.toLocaleString("en-IN")}</span>
+        <span className="hidden lg:inline text-label-xs text-on-surface-variant">
+          {displayTotalUsers === 1 ? "Visitor" : "Visitors"}
         </span>
       </button>
 
       {isOpen && (
         <div
           role="dialog"
-          aria-label="Unique Devices and Daily Page Visits"
+          aria-label="Website Visitors and Daily Page Visits"
           className="fixed inset-x-4 top-20 z-50 rounded-2xl bg-pure-parchment p-4 shadow-2xl border border-amber-900/15 text-on-surface sm:absolute sm:inset-x-auto sm:right-0 sm:top-13 sm:w-96"
         >
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-surface-container">
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-golden-sand/70 text-primary">
-                <Icon name="devices" className="text-[18px]" />
+                <Icon name="groups" className="text-[18px]" />
               </div>
               <div>
                 <p className="text-label-sm font-bold text-primary">
-                  Unique Devices &amp; Daily Visits
+                  Website Visitors &amp; Live Users
                 </p>
                 <p className="text-[11px] text-on-surface-variant">
                   {todayKey || "Today"} •{" "}
-                  {globalStats.configured ? "Global live users" : "Current device"}
+                  {globalStats.configured ? "Live across all users" : "Current device"}
                 </p>
               </div>
             </div>
@@ -251,7 +283,7 @@ export default function VisitorButton() {
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              aria-label="Close unique devices panel"
+              aria-label="Close website visitors panel"
               className="flex h-7 w-7 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container"
             >
               <Icon name="close" className="text-[16px]" />
@@ -271,10 +303,44 @@ export default function VisitorButton() {
               )}
             >
               <span className="block text-[10px] uppercase tracking-wider text-on-surface-variant font-semibold">
-                Unique Devices
+                Total Users
               </span>
               <span className="font-display text-title-lg font-bold text-botanical-forest">
+                {displayTotalUsers.toLocaleString("en-IN")}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("devices")}
+              className={cn(
+                "rounded-xl p-2.5 border text-left transition-all",
+                activeTab === "devices"
+                  ? "bg-golden-sand/40 border-primary/30 shadow-xs"
+                  : "bg-surface-container-low border-amber-900/5 hover:bg-surface-container"
+              )}
+            >
+              <span className="block text-[10px] uppercase tracking-wider text-on-surface-variant font-semibold">
+                Today&apos;s Users
+              </span>
+              <span className="font-display text-title-lg font-bold text-secondary">
                 {displayUniqueDevices.toLocaleString("en-IN")}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("pages")}
+              className={cn(
+                "rounded-xl p-2.5 border text-left transition-all",
+                activeTab === "pages"
+                  ? "bg-golden-sand/40 border-primary/30 shadow-xs"
+                  : "bg-surface-container-low border-amber-900/5 hover:bg-surface-container"
+              )}
+            >
+              <span className="block text-[10px] uppercase tracking-wider text-on-surface-variant font-semibold">
+                Total Visits
+              </span>
+              <span className="font-display text-title-lg font-bold text-primary">
+                {displayTotalVisits.toLocaleString("en-IN")}
               </span>
             </button>
             <button
@@ -290,7 +356,7 @@ export default function VisitorButton() {
               <span className="block text-[10px] uppercase tracking-wider text-on-surface-variant font-semibold">
                 Today&apos;s Views
               </span>
-              <span className="font-display text-title-lg font-bold text-primary">
+              <span className="font-display text-title-lg font-bold text-roasted-terracotta">
                 {displayDailyCount.toLocaleString("en-IN")}
               </span>
             </button>

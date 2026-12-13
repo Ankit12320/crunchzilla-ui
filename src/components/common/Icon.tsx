@@ -1,3 +1,80 @@
+import type { ComponentType } from "react";
+import {
+  Activity,
+  AlertCircle,
+  AlignLeft,
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpDown,
+  Award,
+  BadgeCheck,
+  BookOpen,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Clock,
+  Coffee,
+  Cookie,
+  CreditCard,
+  Croissant,
+  Dumbbell,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  Flame,
+  Flower2,
+  Gift,
+  HandHeart,
+  Headphones,
+  Heart,
+  HelpCircle,
+  History,
+  Home,
+  Info,
+  Laptop,
+  Leaf,
+  List,
+  Lock,
+  LogOut,
+  Mail,
+  MailCheck,
+  MapPin,
+  Menu,
+  MessageCircle,
+  Minus,
+  MonitorSmartphone,
+  Package,
+  Phone,
+  Play,
+  Plus,
+  Ruler,
+  ScrollText,
+  SearchX,
+  Send,
+  ShieldCheck,
+  ShoppingBag,
+  ShoppingCart,
+  Smartphone,
+  Soup,
+  Sparkles,
+  Sprout,
+  Star,
+  StarHalf,
+  Store,
+  Trash2,
+  Truck,
+  User,
+  Users,
+  Utensils,
+  Wheat,
+  X,
+  Zap,
+  ZoomIn,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface IconProps {
@@ -6,14 +83,122 @@ interface IconProps {
   className?: string;
 }
 
-/** Material Symbols Outlined icon (decorative). */
+type LucideSvg = ComponentType<{
+  className?: string;
+  size?: number | string;
+  strokeWidth?: number;
+  fill?: string;
+  "aria-hidden"?: boolean;
+}>;
+
+const ICON_MAP: Record<string, LucideSvg> = {
+  add: Plus,
+  add_shopping_cart: ShoppingCart,
+  agriculture: Wheat,
+  arrow_back: ArrowLeft,
+  arrow_downward: ArrowDown,
+  arrow_forward: ArrowRight,
+  auto_awesome: Sparkles,
+  badge: BadgeCheck,
+  bakery_dining: Croissant,
+  bolt: Zap,
+  breakfast_dining: Coffee,
+  call: Phone,
+  card_giftcard: Gift,
+  chat: MessageCircle,
+  check: Check,
+  check_circle: CheckCircle2,
+  chevron_left: ChevronLeft,
+  chevron_right: ChevronRight,
+  clean_hands: Sparkles,
+  close: X,
+  contact_mail: Mail,
+  cookie: Cookie,
+  delete: Trash2,
+  delete_sweep: Trash2,
+  devices: MonitorSmartphone,
+  east: ArrowRight,
+  eco: Leaf,
+  error: AlertCircle,
+  expand_less: ChevronUp,
+  expand_more: ChevronDown,
+  favorite: Heart,
+  favorite_border: Heart,
+  featured_seasonal_and_gifts: Gift,
+  fitness_center: Dumbbell,
+  flare: Sparkles,
+  format_image_left: AlignLeft,
+  groups: Users,
+  help: HelpCircle,
+  history: History,
+  history_edu: ScrollText,
+  home: Home,
+  info: Info,
+  inventory_2: Package,
+  keyboard_arrow_down: ChevronDown,
+  laptop_mac: Laptop,
+  local_cafe: Coffee,
+  local_fire_department: Flame,
+  local_shipping: Truck,
+  lock: Lock,
+  lock_clock: Clock,
+  logout: LogOut,
+  mail: Mail,
+  mark_email_read: MailCheck,
+  menu: Menu,
+  menu_book: BookOpen,
+  nature: Leaf,
+  open_in_new: ExternalLink,
+  payments: CreditCard,
+  person: User,
+  pin_drop: MapPin,
+  play_arrow: Play,
+  psychiatry: Sprout,
+  ramen_dining: Soup,
+  remove: Minus,
+  restaurant: Utensils,
+  restaurant_menu: Utensils,
+  schedule: Clock,
+  search_off: SearchX,
+  send: Send,
+  shield: ShieldCheck,
+  shopping_bag: ShoppingBag,
+  smartphone: Smartphone,
+  spa: Flower2,
+  star: Star,
+  star_half: StarHalf,
+  stars: Sparkles,
+  storefront: Store,
+  straighten: Ruler,
+  support_agent: Headphones,
+  swap_vert: ArrowUpDown,
+  temp_preferences_custom: Flame,
+  toc: List,
+  verified: BadgeCheck,
+  verified_user: ShieldCheck,
+  visibility: Eye,
+  visibility_off: EyeOff,
+  vital_signs: Activity,
+  volunteer_activism: HandHeart,
+  workspace_premium: Award,
+  zoom_in: ZoomIn,
+};
+
+/** Inline SVG icon (never flashes raw ligature letters before font load). */
 export default function Icon({ name, filled, className }: IconProps) {
+  const SvgIcon = ICON_MAP[name] ?? Sparkles;
+  const shouldFill = Boolean(filled) || name === "star_half";
+
   return (
-    <span
-      aria-hidden="true"
-      className={cn("material-symbols-outlined", filled && "icon-filled", className)}
-    >
-      {name}
-    </span>
+    <SvgIcon
+      aria-hidden={true}
+      size="1em"
+      strokeWidth={2}
+      fill={shouldFill ? "currentColor" : "none"}
+      className={cn(
+        "inline-block shrink-0 align-middle select-none pointer-events-none",
+        className
+      )}
+    />
   );
 }
