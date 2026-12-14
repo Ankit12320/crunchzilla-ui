@@ -113,12 +113,16 @@ export default function VisitorButton() {
     return localCount;
   }, [isMounted, weeklyUsers, uniqueDevicesToday, localDevices]);
 
+  const hoverSentence =
+    displayCount === 1
+      ? "1 user visited this week"
+      : `${displayCount.toLocaleString("en-IN")} users visited this week`;
+
   return (
     <div className="group relative inline-flex">
       <div
         tabIndex={0}
-        aria-label={`Visited This Week: ${displayCount}`}
-        title="Visited This Week"
+        aria-label={hoverSentence}
         className="inline-flex h-9 sm:h-11 items-center gap-1.5 rounded-full border border-amber-900/10 bg-surface-container-low px-2.5 sm:px-3 text-label-xs sm:text-label-sm font-bold text-on-surface select-none cursor-default transition-colors hover:bg-surface-container-high hover:text-primary focus:outline-none"
       >
         <Icon name="groups" className="text-[17px] text-primary shrink-0" />
@@ -128,9 +132,9 @@ export default function VisitorButton() {
       {/* Instant hover / focus tooltip */}
       <span
         role="tooltip"
-        className="pointer-events-none absolute top-full left-1/2 z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-charcoal-bark px-2.5 py-1 text-[11px] font-semibold text-pure-parchment opacity-0 shadow-lg transition-all duration-150 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0"
+        className="pointer-events-none absolute top-full right-0 sm:right-auto sm:left-1/2 z-50 mt-2 sm:-translate-x-1/2 whitespace-nowrap rounded-lg bg-charcoal-bark px-2.5 py-1 text-[11px] font-semibold text-pure-parchment opacity-0 shadow-lg transition-all duration-150 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0"
       >
-        Visited This Week
+        {hoverSentence}
       </span>
     </div>
   );

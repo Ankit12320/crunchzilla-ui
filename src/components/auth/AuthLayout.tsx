@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import VisitorButton from "@/components/layout/VisitorButton";
 import { IMAGES } from "@/constants/images";
 import { SITE } from "@/constants/site";
 
@@ -15,7 +16,7 @@ export default function AuthLayout({
   return (
     <div className="flex min-h-screen flex-col justify-between bg-gradient-to-b from-surface via-surface-container-low to-surface text-on-surface">
       {/* Top Header Logo */}
-      <header className="w-full py-6 text-center">
+      <header className="container-page relative flex w-full items-center justify-center py-6">
         <Link
           href="/"
           className="inline-flex items-center gap-3 transition-opacity hover:opacity-90"
@@ -35,6 +36,9 @@ export default function AuthLayout({
             {SITE.brandName}
           </span>
         </Link>
+        <div className="absolute right-[max(1rem,env(safe-area-inset-right,0px))] sm:right-6">
+          <VisitorButton />
+        </div>
       </header>
 
       {/* Main Content Box */}
