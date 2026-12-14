@@ -28,6 +28,10 @@ interface VisitorState {
   syncedV2User: boolean;
   syncedV2Date: string;
   syncedV2Dates: string[];
+  syncedV3User: boolean;
+  syncedV3Date: string;
+  syncedV3Dates: string[];
+  lastKnownWeeklyUsers: number | null;
   pages: Record<string, DailyPageVisit>;
   devices: Record<string, UniqueDeviceRecord>;
   ensureDeviceId: () => string;
@@ -40,6 +44,8 @@ interface VisitorState {
   updateDeviceLocation: (deviceId: string, location: string) => void;
   markGlobalSynced: (dateKey: string) => void;
   markV2Synced: (dateKey: string) => void;
+  markV3Synced: (dateKey: string, weeklyUsers?: number) => void;
+  setLastKnownWeeklyUsers: (count: number) => void;
 }
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
@@ -128,6 +134,10 @@ export const useVisitorStore = create<VisitorState>()(
       syncedV2User: false,
       syncedV2Date: "",
       syncedV2Dates: [],
+      syncedV3User: false,
+      syncedV3Date: "",
+      syncedV3Dates: [],
+      lastKnownWeeklyUsers: null,
       pages: {},
       devices: {},
       ensureDeviceId: () => {
@@ -232,6 +242,32 @@ export const useVisitorStore = create<VisitorState>()(
           syncedV2Dates: merged,
         });
       },
+      markV3Synced: (dateKey, weeklyUsers) => {
+        const validSet = new Set(getLast7DayKeys());
+        const existing = get().syncedV3Dates || [];
+        const merged = Array.from(new Set([...existing, dateKey])).filter((d) =>
+          validSet.has(d)
+        );
+        set({
+          hasSyncedGlobalUser: true,
+          syncedDate: dateKey,
+          syncedDates: merged,
+          syncedV2User: true,
+          syncedV2Date: dateKey,
+          syncedV2Dates: merged,
+          syncedV3User: true,
+          syncedV3Date: dateKey,
+          syncedV3Dates: merged,
+          ...(typeof weeklyUsers === "number" && weeklyUsers > 0
+            ? { lastKnownWeeklyUsers: weeklyUsers }
+            : {}),
+        });
+      },
+      setLastKnownWeeklyUsers: (count) => {
+        if (typeof count === "number" && count >= 0) {
+          set({ lastKnownWeeklyUsers: count });
+        }
+      },
     }),
     {
       name: "crunchzilla-daily-visitors",
@@ -245,6 +281,10 @@ export const useVisitorStore = create<VisitorState>()(
         syncedV2User: state.syncedV2User,
         syncedV2Date: state.syncedV2Date,
         syncedV2Dates: state.syncedV2Dates,
+        syncedV3User: state.syncedV3User,
+        syncedV3Date: state.syncedV3Date,
+        syncedV3Dates: state.syncedV3Dates,
+        lastKnownWeeklyUsers: state.lastKnownWeeklyUsers,
         pages: state.pages,
         devices: state.devices,
       }),

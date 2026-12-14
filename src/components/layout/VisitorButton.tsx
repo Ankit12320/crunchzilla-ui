@@ -48,6 +48,29 @@ function waitForStoreHydration(): Promise<void> {
   });
 }
 
+async function fetchLatestUniqueCount(): Promise<VisitorApiResponse | null> {
+  try {
+    const res = await fetch("/api/visitors", {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as VisitorApiResponse;
+    if (data && data.configured === true) {
+      cachedVisitorData = data;
+      lastReadRefreshAt = Date.now();
+      if (typeof data.weeklyUsers === "number" && data.weeklyUsers > 0) {
+        useVisitorStore.getState().setLastKnownWeeklyUsers(data.weeklyUsers);
+      }
+      return data;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 async function syncUniqueVisitOnce(
   pathname: string
 ): Promise<VisitorApiResponse | null> {
@@ -65,13 +88,21 @@ async function syncUniqueVisitOnce(
     await waitForStoreHydration();
 
     const snapshot = useVisitorStore.getState();
-    const isNewUser = !snapshot.syncedV2User;
-    const isNewUserToday = snapshot.syncedV2Date !== today;
+    const alreadySyncedToday =
+      snapshot.syncedV3User && snapshot.syncedV3Date === today;
+
+    // Returning user on the same day: read-only GET only (never POST or recount)
+    if (alreadySyncedToday) {
+      return fetchLatestUniqueCount();
+    }
+
+    const isNewUser = !snapshot.syncedV3User;
+    const isNewUserToday = snapshot.syncedV3Date !== today;
     const validWeekKeys = new Set(getLast7DayKeys());
-    const syncedV2Dates = snapshot.syncedV2Dates || [];
+    const syncedV3Dates = snapshot.syncedV3Dates || [];
     const isNewUserThisWeek =
-      !syncedV2Dates.some((d) => validWeekKeys.has(d)) &&
-      !(snapshot.syncedV2Date && validWeekKeys.has(snapshot.syncedV2Date));
+      !syncedV3Dates.some((d) => validWeekKeys.has(d)) &&
+      !(snapshot.syncedV3Date && validWeekKeys.has(snapshot.syncedV3Date));
 
     const label = formatRouteLabel(pathname);
     const deviceLabel = detectDeviceLabel();
@@ -82,11 +113,14 @@ async function syncUniqueVisitOnce(
       deviceLabel,
       fallbackLocation
     );
+    const isAutomated =
+      typeof navigator !== "undefined" && Boolean(navigator.webdriver);
 
     try {
       const res = await fetch("/api/visitors", {
         method: "POST",
         credentials: "same-origin",
+        cache: "no-store",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           path: pathname,
@@ -96,12 +130,18 @@ async function syncUniqueVisitOnce(
           isNewUser,
           isNewUserToday,
           isNewUserThisWeek,
+          isAutomated,
         }),
       });
       if (!res.ok) return null;
       const data = (await res.json()) as VisitorApiResponse;
       if (data && data.configured === true) {
-        useVisitorStore.getState().markV2Synced(today);
+        useVisitorStore
+          .getState()
+          .markV3Synced(
+            today,
+            typeof data.weeklyUsers === "number" ? data.weeklyUsers : undefined
+          );
         if (typeof data.currentLocation === "string" && data.currentLocation) {
           useVisitorStore
             .getState()
@@ -123,26 +163,6 @@ async function syncUniqueVisitOnce(
   return inFlightSync;
 }
 
-async function fetchLatestUniqueCount(): Promise<VisitorApiResponse | null> {
-  try {
-    const res = await fetch("/api/visitors", {
-      method: "GET",
-      credentials: "same-origin",
-      cache: "no-store",
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as VisitorApiResponse;
-    if (data && data.configured === true) {
-      cachedVisitorData = data;
-      lastReadRefreshAt = Date.now();
-      return data;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
 export default function VisitorButton() {
   const isMounted = useSyncExternalStore(
     subscribe,
@@ -158,7 +178,7 @@ export default function VisitorButton() {
   );
   const pathname = usePathname() || "/";
 
-  const localDevices = useVisitorStore((s) => s.devices);
+  const lastKnownWeeklyUsers = useVisitorStore((s) => s.lastKnownWeeklyUsers);
 
   useEffect(() => {
     let active = true;
@@ -177,14 +197,13 @@ export default function VisitorButton() {
 
     syncUniqueVisitOnce(pathname).then(applyData);
 
-    // Refresh via read-only GET when returning to tab or periodically so new unique users show up
     const refreshIfStale = () => {
       if (document.visibilityState === "hidden") return;
-      if (Date.now() - lastReadRefreshAt < 30_000) return;
+      if (Date.now() - lastReadRefreshAt < 25_000) return;
       fetchLatestUniqueCount().then(applyData);
     };
 
-    const intervalId = window.setInterval(refreshIfStale, 45_000);
+    const intervalId = window.setInterval(refreshIfStale, 30_000);
     document.addEventListener("visibilitychange", refreshIfStale);
 
     return () => {
@@ -195,18 +214,22 @@ export default function VisitorButton() {
   }, [pathname]);
 
   const displayCount = useMemo(() => {
-    if (!isMounted) return 1;
-    const localCount = Math.max(Object.keys(localDevices).length, 1);
+    if (!isMounted) return null;
     if (weeklyUsers !== null) {
-      return Math.max(weeklyUsers, uniqueDevicesToday ?? 0, 1);
+      return Math.max(weeklyUsers, uniqueDevicesToday ?? 0);
     }
-    return localCount;
-  }, [isMounted, weeklyUsers, uniqueDevicesToday, localDevices]);
+    if (lastKnownWeeklyUsers !== null && lastKnownWeeklyUsers > 0) {
+      return lastKnownWeeklyUsers;
+    }
+    return null;
+  }, [isMounted, weeklyUsers, uniqueDevicesToday, lastKnownWeeklyUsers]);
 
   const hoverSentence =
-    displayCount === 1
-      ? "1 user visited this week"
-      : `${displayCount.toLocaleString("en-IN")} users visited this week`;
+    displayCount === null
+      ? "Loading weekly visitors"
+      : displayCount === 1
+        ? "1 user visited this week"
+        : `${displayCount.toLocaleString("en-IN")} users visited this week`;
 
   return (
     <div className="group relative inline-flex">
@@ -216,7 +239,9 @@ export default function VisitorButton() {
         className="inline-flex h-9 sm:h-11 items-center gap-1.5 rounded-full border border-amber-900/10 bg-surface-container-low px-2.5 sm:px-3 text-label-xs sm:text-label-sm font-bold text-on-surface select-none cursor-default transition-colors hover:bg-surface-container-high hover:text-primary focus:outline-none"
       >
         <Icon name="groups" className="text-[17px] text-primary shrink-0" />
-        <span className="tabular-nums">{displayCount.toLocaleString("en-IN")}</span>
+        <span className="tabular-nums min-w-[1ch] text-center">
+          {displayCount === null ? "…" : displayCount.toLocaleString("en-IN")}
+        </span>
       </div>
 
       {/* Instant hover / focus tooltip */}
