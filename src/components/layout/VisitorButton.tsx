@@ -7,6 +7,7 @@ import Icon from "@/components/common/Icon";
 import {
   detectDeviceLabel,
   detectLocationFallback,
+  getLast7DayKeys,
   getTodayKey,
   useVisitorStore,
   type UniqueDeviceRecord,
@@ -15,12 +16,22 @@ import { cn } from "@/lib/utils";
 
 const subscribe = () => () => {};
 
+interface WeeklyDayStat {
+  date: string;
+  label: string;
+  visits: number;
+  users: number;
+}
+
 interface GlobalVisitorStats {
   configured: boolean;
   totalVisitors: number | null;
   dailyVisitors: number | null;
   uniqueDevicesToday: number | null;
   totalUniqueDevices: number | null;
+  weeklyVisitors: number | null;
+  weeklyUsers: number | null;
+  weeklyBreakdown: WeeklyDayStat[];
   currentLocation: string | null;
   locationCounts: Record<string, number>;
   pageCounts: Record<string, number>;
@@ -75,9 +86,9 @@ export default function VisitorButton() {
   );
 
   const [isOpen, setIsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"devices" | "locations" | "pages">(
-    "devices"
-  );
+  const [activeTab, setActiveTab] = useState<
+    "devices" | "locations" | "pages" | "week"
+  >("devices");
   const [expandedDeviceId, setExpandedDeviceId] = useState<string | null>(null);
   const [globalStats, setGlobalStats] = useState<GlobalVisitorStats>({
     configured: false,
@@ -85,6 +96,9 @@ export default function VisitorButton() {
     dailyVisitors: null,
     uniqueDevicesToday: null,
     totalUniqueDevices: null,
+    weeklyVisitors: null,
+    weeklyUsers: null,
+    weeklyBreakdown: [],
     currentLocation: null,
     locationCounts: {},
     pageCounts: {},
@@ -103,7 +117,7 @@ export default function VisitorButton() {
   const updateDeviceLocation = useVisitorStore((s) => s.updateDeviceLocation);
   const markGlobalSynced = useVisitorStore((s) => s.markGlobalSynced);
 
-  // Record current page visit & unique user/device/location locally + globally
+  // Record current page visit & unique user/device/location locally + globally (Last 7 Days Only)
   useEffect(() => {
     const today = getTodayKey();
     const postKey = `${today}:${pathname}`;
@@ -113,6 +127,11 @@ export default function VisitorButton() {
     const snapshot = useVisitorStore.getState();
     const isNewUser = !snapshot.hasSyncedGlobalUser;
     const isNewUserToday = snapshot.syncedDate !== today;
+    const validWeekKeys = new Set(getLast7DayKeys());
+    const syncedDates = snapshot.syncedDates || [];
+    const isNewUserThisWeek =
+      !syncedDates.some((d) => validWeekKeys.has(d)) &&
+      !(snapshot.syncedDate && validWeekKeys.has(snapshot.syncedDate));
 
     const label = formatRouteLabel(pathname);
     const deviceLabel = detectDeviceLabel();
@@ -135,6 +154,7 @@ export default function VisitorButton() {
         location: fallbackLocation,
         isNewUser,
         isNewUserToday,
+        isNewUserThisWeek,
       }),
     })
       .then((res) => (res.ok ? res.json() : null))
@@ -160,6 +180,21 @@ export default function VisitorButton() {
               typeof data.totalUniqueDevices === "number"
                 ? data.totalUniqueDevices
                 : null,
+            weeklyVisitors:
+              typeof data.weeklyVisitors === "number"
+                ? data.weeklyVisitors
+                : typeof data.totalVisitors === "number"
+                  ? data.totalVisitors
+                  : null,
+            weeklyUsers:
+              typeof data.weeklyUsers === "number"
+                ? data.weeklyUsers
+                : typeof data.totalUniqueDevices === "number"
+                  ? data.totalUniqueDevices
+                  : null,
+            weeklyBreakdown: Array.isArray(data.weeklyBreakdown)
+              ? data.weeklyBreakdown
+              : [],
             currentLocation:
               typeof data.currentLocation === "string"
                 ? data.currentLocation
@@ -177,7 +212,7 @@ export default function VisitorButton() {
         }
       })
       .catch(() => {
-        // Keep local daily device & page visit log when offline
+        // Keep local 7-day device & page visit log when offline
       });
 
     return () => {
@@ -217,7 +252,7 @@ export default function VisitorButton() {
 
   const deviceEntries = useMemo(() => {
     const merged = new Map<string, Omit<UniqueDeviceRecord, "firstSeenAt">>();
-    if (isTodayData) {
+    if (isMounted) {
       for (const dev of Object.values(localDevices)) {
         merged.set(dev.deviceId, dev);
       }
@@ -236,7 +271,7 @@ export default function VisitorButton() {
     return Array.from(merged.values()).sort(
       (a, b) => b.lastSeenAt - a.lastSeenAt
     );
-  }, [globalStats, isTodayData, localDevices]);
+  }, [isMounted, globalStats, localDevices]);
 
   const currentLocationLabel = useMemo(() => {
     if (!isMounted) return "India";
@@ -272,21 +307,25 @@ export default function VisitorButton() {
     return deviceEntries.length > 0 ? deviceEntries.length : 1;
   }, [isMounted, globalStats, deviceEntries.length]);
 
-  const displayTotalUsers = useMemo(() => {
+  const displayWeeklyUsers = useMemo(() => {
     if (!isMounted) return 1;
-    if (globalStats.configured && globalStats.totalUniqueDevices !== null) {
-      return Math.max(globalStats.totalUniqueDevices, displayUniqueDevices);
+    if (globalStats.configured && globalStats.weeklyUsers !== null) {
+      return Math.max(globalStats.weeklyUsers, displayUniqueDevices);
     }
     return displayUniqueDevices;
   }, [isMounted, globalStats, displayUniqueDevices]);
 
-  const displayTotalVisits = useMemo(() => {
+  const displayWeeklyVisits = useMemo(() => {
     if (!isMounted) return 1;
-    if (globalStats.configured && globalStats.totalVisitors !== null) {
-      return Math.max(globalStats.totalVisitors, displayDailyCount, displayTotalUsers);
+    if (globalStats.configured && globalStats.weeklyVisitors !== null) {
+      return Math.max(
+        globalStats.weeklyVisitors,
+        displayDailyCount,
+        displayWeeklyUsers
+      );
     }
     return displayDailyCount;
-  }, [isMounted, globalStats, displayDailyCount, displayTotalUsers]);
+  }, [isMounted, globalStats, displayDailyCount, displayWeeklyUsers]);
 
   const pageEntries = useMemo(() => {
     if (globalStats.configured && Object.keys(globalStats.pageCounts).length > 0) {
@@ -300,18 +339,32 @@ export default function VisitorButton() {
         .sort((a, b) => b.count - a.count);
     }
 
-    if (!isTodayData) return [];
+    if (!isMounted) return [];
     return Object.values(localPages).sort((a, b) => b.lastVisitedAt - a.lastVisitedAt);
-  }, [globalStats, isTodayData, localPages]);
+  }, [isMounted, globalStats, localPages]);
+
+  const weeklyRows = useMemo(() => {
+    if (globalStats.weeklyBreakdown.length > 0) {
+      return globalStats.weeklyBreakdown;
+    }
+    return [
+      {
+        date: todayKey || "Today",
+        label: "Today",
+        visits: displayDailyCount,
+        users: displayUniqueDevices,
+      },
+    ];
+  }, [globalStats.weeklyBreakdown, todayKey, displayDailyCount, displayUniqueDevices]);
 
   return (
     <div ref={containerRef} className="relative">
       <button
         type="button"
         onClick={() => setIsOpen((o) => !o)}
-        aria-label={`Total website visitors: ${displayTotalUsers}, today's users: ${displayUniqueDevices}, today's views: ${displayDailyCount}`}
+        aria-label={`Last 7 days visitors: ${displayWeeklyUsers}, today's users: ${displayUniqueDevices}, today's views: ${displayDailyCount}`}
         aria-expanded={isOpen}
-        title="Website Visitors & Live Traffic"
+        title="Website Visitors (Last 7 Days Only)"
         className={cn(
           "inline-flex h-9 sm:h-11 items-center gap-1 sm:gap-1.5 rounded-full border border-amber-900/10 bg-surface-container-low px-2 sm:px-3 text-label-xs sm:text-label-sm font-semibold text-on-surface transition-all hover:bg-surface-container-high hover:text-primary active:scale-95",
           isOpen && "bg-surface-container-high text-primary ring-1 ring-primary/20"
@@ -319,16 +372,16 @@ export default function VisitorButton() {
       >
         <span className="h-2 w-2 rounded-full bg-whatsapp-emerald animate-pulse shrink-0" />
         <Icon name="groups" className="text-[17px] text-primary shrink-0" />
-        <span className="tabular-nums font-bold">{displayTotalUsers.toLocaleString("en-IN")}</span>
+        <span className="tabular-nums font-bold">{displayWeeklyUsers.toLocaleString("en-IN")}</span>
         <span className="hidden 2xl:inline text-label-xs text-on-surface-variant">
-          {displayTotalUsers === 1 ? "Visitor" : "Visitors"}
+          Last 7d
         </span>
       </button>
 
       {isOpen && (
         <div
           role="dialog"
-          aria-label="Website Visitors and Daily Page Visits"
+          aria-label="Website Visitors Last 7 Days Only"
           className="fixed inset-x-4 top-20 z-50 rounded-2xl bg-pure-parchment p-4 shadow-2xl border border-amber-900/15 text-on-surface sm:absolute sm:inset-x-auto sm:right-0 sm:top-13 sm:w-96"
         >
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-surface-container">
@@ -342,8 +395,8 @@ export default function VisitorButton() {
                 </p>
                 <p className="text-[11px] text-on-surface-variant flex items-center gap-1 flex-wrap">
                   <span>
-                    {todayKey || "Today"} •{" "}
-                    {globalStats.configured ? "Live across all users" : "Current device"}
+                    Last 7 Days Only •{" "}
+                    {globalStats.configured ? "Live users" : "Current device"}
                   </span>
                   <span className="inline-flex items-center gap-0.5 text-botanical-forest font-semibold">
                     • <Icon name="pin_drop" className="text-[12px]" />
@@ -363,7 +416,7 @@ export default function VisitorButton() {
             </button>
           </div>
 
-          {/* Clickable Summary Cards */}
+          {/* Clickable Summary Cards (Last 7 Days Only) */}
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -376,10 +429,27 @@ export default function VisitorButton() {
               )}
             >
               <span className="block text-[10px] uppercase tracking-wider text-on-surface-variant font-semibold">
-                Total Users
+                Last 7d Users
               </span>
               <span className="font-display text-title-lg font-bold text-botanical-forest">
-                {displayTotalUsers.toLocaleString("en-IN")}
+                {displayWeeklyUsers.toLocaleString("en-IN")}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("week")}
+              className={cn(
+                "rounded-xl p-2.5 border text-left transition-all",
+                activeTab === "week"
+                  ? "bg-golden-sand/40 border-primary/30 shadow-xs"
+                  : "bg-surface-container-low border-amber-900/5 hover:bg-surface-container"
+              )}
+            >
+              <span className="block text-[10px] uppercase tracking-wider text-on-surface-variant font-semibold">
+                Last 7d Visits
+              </span>
+              <span className="font-display text-title-lg font-bold text-primary">
+                {displayWeeklyVisits.toLocaleString("en-IN")}
               </span>
             </button>
             <button
@@ -410,23 +480,6 @@ export default function VisitorButton() {
               )}
             >
               <span className="block text-[10px] uppercase tracking-wider text-on-surface-variant font-semibold">
-                Total Visits
-              </span>
-              <span className="font-display text-title-lg font-bold text-primary">
-                {displayTotalVisits.toLocaleString("en-IN")}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("pages")}
-              className={cn(
-                "rounded-xl p-2.5 border text-left transition-all",
-                activeTab === "pages"
-                  ? "bg-golden-sand/40 border-primary/30 shadow-xs"
-                  : "bg-surface-container-low border-amber-900/5 hover:bg-surface-container"
-              )}
-            >
-              <span className="block text-[10px] uppercase tracking-wider text-on-surface-variant font-semibold">
                 Today&apos;s Views
               </span>
               <span className="font-display text-title-lg font-bold text-roasted-terracotta">
@@ -441,7 +494,7 @@ export default function VisitorButton() {
               type="button"
               onClick={() => setActiveTab("devices")}
               className={cn(
-                "flex-1 rounded-full px-2 py-1 text-[11px] font-bold transition-colors whitespace-nowrap",
+                "flex-1 rounded-full px-1.5 py-1 text-[11px] font-bold transition-colors whitespace-nowrap",
                 activeTab === "devices"
                   ? "bg-botanical-forest text-pure-parchment shadow-xs"
                   : "text-on-surface-variant hover:text-primary"
@@ -453,7 +506,7 @@ export default function VisitorButton() {
               type="button"
               onClick={() => setActiveTab("locations")}
               className={cn(
-                "flex-1 rounded-full px-2 py-1 text-[11px] font-bold transition-colors whitespace-nowrap",
+                "flex-1 rounded-full px-1.5 py-1 text-[11px] font-bold transition-colors whitespace-nowrap",
                 activeTab === "locations"
                   ? "bg-primary text-pure-parchment shadow-xs"
                   : "text-on-surface-variant hover:text-primary"
@@ -463,9 +516,21 @@ export default function VisitorButton() {
             </button>
             <button
               type="button"
+              onClick={() => setActiveTab("week")}
+              className={cn(
+                "flex-1 rounded-full px-1.5 py-1 text-[11px] font-bold transition-colors whitespace-nowrap",
+                activeTab === "week"
+                  ? "bg-secondary text-pure-parchment shadow-xs"
+                  : "text-on-surface-variant hover:text-primary"
+              )}
+            >
+              Last 7d
+            </button>
+            <button
+              type="button"
               onClick={() => setActiveTab("pages")}
               className={cn(
-                "flex-1 rounded-full px-2 py-1 text-[11px] font-bold transition-colors whitespace-nowrap",
+                "flex-1 rounded-full px-1.5 py-1 text-[11px] font-bold transition-colors whitespace-nowrap",
                 activeTab === "pages"
                   ? "bg-roasted-terracotta text-pure-parchment shadow-xs"
                   : "text-on-surface-variant hover:text-primary"
@@ -609,6 +674,40 @@ export default function VisitorButton() {
                   </div>
                 ))
               )
+            ) : activeTab === "week" ? (
+              weeklyRows.map((row) => (
+                <div
+                  key={row.date}
+                  className={cn(
+                    "flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 border",
+                    row.label === "Today"
+                      ? "bg-golden-sand/35 border-primary/25"
+                      : "bg-surface-container-low/70 border-amber-900/5"
+                  )}
+                >
+                  <div className="min-w-0">
+                    <p className="text-label-sm font-bold text-on-surface flex items-center gap-1.5">
+                      <span>{row.label}</span>
+                      {row.label === "Today" && (
+                        <span className="rounded-full bg-botanical-forest px-1.5 py-0.5 text-[9px] font-bold uppercase text-pure-parchment">
+                          Live
+                        </span>
+                      )}
+                    </p>
+                    <p className="text-[11px] text-on-surface-variant">
+                      {row.date}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="rounded-full bg-pure-parchment px-2 py-0.5 text-label-xs font-bold text-botanical-forest border border-amber-900/10">
+                      {row.users} {row.users === 1 ? "user" : "users"}
+                    </span>
+                    <span className="rounded-full bg-pure-parchment px-2 py-0.5 text-label-xs font-bold text-primary border border-amber-900/10">
+                      {row.visits} {row.visits === 1 ? "visit" : "visits"}
+                    </span>
+                  </div>
+                </div>
+              ))
             ) : pageEntries.length === 0 ? (
               <p className="py-5 text-center text-body-sm text-on-surface-variant">
                 Browsing pages will appear here automatically.
@@ -654,9 +753,9 @@ export default function VisitorButton() {
           </div>
 
           <p className="mt-3 pt-2.5 border-t border-surface-container text-[11px] text-on-surface-variant leading-snug">
-            {globalStats.configured && globalStats.totalUniqueDevices !== null
-              ? `All-time unique devices: ${globalStats.totalUniqueDevices.toLocaleString("en-IN")} • Total visits: ${(globalStats.totalVisitors ?? 0).toLocaleString("en-IN")}`
-              : "Showing your unique device activity today. Connect Vercel KV / Upstash Redis for shared counts across all global users."}
+            {globalStats.configured
+              ? `Showing last 7 days only: ${displayWeeklyUsers.toLocaleString("en-IN")} unique visitors • ${displayWeeklyVisits.toLocaleString("en-IN")} visits.`
+              : "Showing your unique device, location & visit activity for the last 7 days only."}
           </p>
         </div>
       )}

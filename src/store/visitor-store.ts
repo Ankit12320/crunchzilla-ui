@@ -24,6 +24,7 @@ interface VisitorState {
   dailyVisits: number;
   hasSyncedGlobalUser: boolean;
   syncedDate: string;
+  syncedDates: string[];
   pages: Record<string, DailyPageVisit>;
   devices: Record<string, UniqueDeviceRecord>;
   ensureDeviceId: () => string;
@@ -37,12 +38,27 @@ interface VisitorState {
   markGlobalSynced: (dateKey: string) => void;
 }
 
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
 export function getTodayKey(): string {
   const now = new Date();
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, "0");
   const day = String(now.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+}
+
+export function getLast7DayKeys(): string[] {
+  const keys: string[] = [];
+  const now = Date.now();
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(now - i * 24 * 60 * 60 * 1000);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    keys.push(`${year}-${month}-${day}`);
+  }
+  return keys;
 }
 
 function generateDeviceId(): string {
@@ -96,6 +112,7 @@ export const useVisitorStore = create<VisitorState>()(
       dailyVisits: 0,
       hasSyncedGlobalUser: false,
       syncedDate: "",
+      syncedDates: [],
       pages: {},
       devices: {},
       ensureDeviceId: () => {
@@ -110,12 +127,22 @@ export const useVisitorStore = create<VisitorState>()(
         const activeDeviceId = current.deviceId || generateDeviceId();
         const today = getTodayKey();
         const isSameDay = current.date === today;
-        const prevPages = isSameDay ? current.pages : {};
-        const prevDevices = isSameDay ? current.devices : {};
+        const now = Date.now();
+        const cutoff = now - SEVEN_DAYS_MS;
+
+        // Keep pages & devices within the last 7 days only
+        const prevPages: Record<string, DailyPageVisit> = {};
+        for (const [k, p] of Object.entries(current.pages)) {
+          if (p.lastVisitedAt >= cutoff) prevPages[k] = p;
+        }
+        const prevDevices: Record<string, UniqueDeviceRecord> = {};
+        for (const [k, d] of Object.entries(current.devices)) {
+          if (d.lastSeenAt >= cutoff) prevDevices[k] = d;
+        }
+
         const prevDaily = isSameDay ? current.dailyVisits : 0;
         const existingPage = prevPages[path];
         const existingDevice = prevDevices[activeDeviceId];
-        const now = Date.now();
         const resolvedLocation =
           location || existingDevice?.location || detectLocationFallback();
 
@@ -164,9 +191,15 @@ export const useVisitorStore = create<VisitorState>()(
         });
       },
       markGlobalSynced: (dateKey) => {
+        const validSet = new Set(getLast7DayKeys());
+        const existing = get().syncedDates || [];
+        const merged = Array.from(new Set([...existing, dateKey])).filter((d) =>
+          validSet.has(d)
+        );
         set({
           hasSyncedGlobalUser: true,
           syncedDate: dateKey,
+          syncedDates: merged,
         });
       },
     }),
@@ -178,6 +211,7 @@ export const useVisitorStore = create<VisitorState>()(
         dailyVisits: state.dailyVisits,
         hasSyncedGlobalUser: state.hasSyncedGlobalUser,
         syncedDate: state.syncedDate,
+        syncedDates: state.syncedDates,
         pages: state.pages,
         devices: state.devices,
       }),
