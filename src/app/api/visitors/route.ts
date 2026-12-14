@@ -1,12 +1,16 @@
+import { createHash, randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-const TOTAL_KEY = "crunchzilla:visitors:total";
-const ALL_DEVICES_KEY = "crunchzilla:visitors:devices:all";
+const ALL_USERS_KEY_V2 = "crunchzilla:visitors:v2:all_users";
 const CLOUD_COUNTER_BASE = "https://abacus.jasoncameron.dev";
 const CLOUD_NAMESPACE = "crunchzilla-in";
 const SEVEN_DAYS_TTL = 60 * 60 * 24 * 7;
+
+const COOKIE_VID = "cz_vid_v2";
+const COOKIE_VDAY = "cz_vday_v2";
+const COOKIE_VWEEK = "cz_vweek_v2";
 
 function formatIstDateKey(dateObj: Date): string {
   try {
@@ -44,16 +48,12 @@ function formatDayShortLabel(dateKey: string, todayKey: string): string {
   }
 }
 
-function getDailyKey(date: string): string {
-  return `crunchzilla:visitors:daily:${date}`;
+function getDailyUsersSetKeyV2(date: string): string {
+  return `crunchzilla:visitors:v2:daily_users:${date}`;
 }
 
 function getPagesHashKey(date: string): string {
   return `crunchzilla:visitors:pages:${date}`;
-}
-
-function getDailyDevicesSetKey(date: string): string {
-  return `crunchzilla:visitors:devices:${date}`;
 }
 
 function getDailyDeviceMetaHashKey(date: string): string {
@@ -95,8 +95,7 @@ function sanitizePath(rawPath: unknown): string {
 
 function sanitizeDeviceId(rawId: unknown): string {
   if (typeof rawId !== "string") return "";
-  const cleaned = rawId.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40);
-  return cleaned;
+  return rawId.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48);
 }
 
 function sanitizeDeviceLabel(rawLabel: unknown): string {
@@ -136,6 +135,45 @@ function extractVisitorLocation(
     return parts.join(", ").slice(0, 64);
   }
   return sanitizeLocation(clientFallback) || "India";
+}
+
+function isBotOrPrefetch(request: NextRequest): boolean {
+  const purpose = (
+    request.headers.get("purpose") ||
+    request.headers.get("sec-purpose") ||
+    request.headers.get("x-purpose") ||
+    ""
+  ).toLowerCase();
+  if (purpose.includes("prefetch") || purpose.includes("preview")) {
+    return true;
+  }
+  if (request.headers.get("x-middleware-prefetch")) {
+    return true;
+  }
+
+  const ua = (request.headers.get("user-agent") || "").toLowerCase();
+  if (!ua) return true;
+  return /bot|crawl|spider|slurp|mediapartners|headless|lighthouse|pingdom|uptime|preview|whatsapp|facebookexternalhit|twitterbot|linkedinbot|curl|wget|python-urllib|axios|node-fetch/.test(
+    ua
+  );
+}
+
+function extractClientIp(request: NextRequest): string {
+  const forwarded = request.headers.get("x-forwarded-for") || "";
+  const firstIp = forwarded.split(",")[0]?.trim();
+  return (
+    firstIp ||
+    request.headers.get("x-real-ip")?.trim() ||
+    request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
+    ""
+  );
+}
+
+function buildFallbackNetworkKey(request: NextRequest): string {
+  const ip = extractClientIp(request);
+  const ua = request.headers.get("user-agent") || "";
+  if (!ip && !ua) return "";
+  return `net-${createHash("sha256").update(`${ip}|${ua}`).digest("hex").slice(0, 16)}`;
 }
 
 function parseHashReply(raw: unknown): Record<string, string> {
@@ -222,15 +260,14 @@ const UNCONFIGURED_PAYLOAD = {
 };
 
 interface FallbackMemoryStore {
-  totalVisitors: number;
-  totalUniqueDevices: number;
-  allDeviceIds: Set<string>;
-  pastDaysCache: Record<string, { visits: number; dailyUsers: number; weeklyNewUsers: number }>;
+  totalUniqueUsers: number;
+  allVisitorKeys: Set<string>;
+  pastDaysCache: Record<string, { dailyUsers: number; weeklyNewUsers: number }>;
   daily: Record<
     string,
     {
-      dailyVisitors: number;
-      deviceIds: Set<string>;
+      seenKeys: Set<string>;
+      weeklyNewCount: number;
       pages: Record<string, number>;
       devices: Record<string, DeviceMeta>;
     }
@@ -238,24 +275,21 @@ interface FallbackMemoryStore {
 }
 
 const globalForVisitors = globalThis as unknown as {
-  __crunchzillaVisitorMem?: FallbackMemoryStore;
+  __crunchzillaVisitorMemV2?: FallbackMemoryStore;
 };
 
 function getMemoryStore(today: string) {
-  if (!globalForVisitors.__crunchzillaVisitorMem) {
-    globalForVisitors.__crunchzillaVisitorMem = {
-      totalVisitors: 0,
-      totalUniqueDevices: 0,
-      allDeviceIds: new Set<string>(),
+  if (!globalForVisitors.__crunchzillaVisitorMemV2) {
+    globalForVisitors.__crunchzillaVisitorMemV2 = {
+      totalUniqueUsers: 0,
+      allVisitorKeys: new Set<string>(),
       pastDaysCache: {},
       daily: {},
     };
   }
-  const store = globalForVisitors.__crunchzillaVisitorMem;
-  if (!store.pastDaysCache) store.pastDaysCache = {};
-
-  // Prune anything older than last 7 days (last week only)
+  const store = globalForVisitors.__crunchzillaVisitorMemV2;
   const validDays = new Set(getLast7DateKeys());
+
   for (const key of Object.keys(store.daily)) {
     if (!validDays.has(key)) {
       delete store.daily[key];
@@ -269,8 +303,8 @@ function getMemoryStore(today: string) {
 
   if (!store.daily[today]) {
     store.daily[today] = {
-      dailyVisitors: 0,
-      deviceIds: new Set<string>(),
+      seenKeys: new Set<string>(),
+      weeklyNewCount: 0,
       pages: {},
       devices: {},
     };
@@ -278,9 +312,10 @@ function getMemoryStore(today: string) {
   return { store, day: store.daily[today] };
 }
 
-function aggregateWeeklyMemory(
-  store: FallbackMemoryStore
-): { pageCounts: Record<string, number>; deviceList: DeviceMeta[] } {
+function aggregateWeeklyMemory(store: FallbackMemoryStore): {
+  pageCounts: Record<string, number>;
+  deviceList: DeviceMeta[];
+} {
   const pageCounts: Record<string, number> = {};
   const deviceMap = new Map<string, DeviceMeta>();
 
@@ -332,32 +367,29 @@ async function callCloudCounter(
   }
 }
 
-async function fetchPast6DaysStats(
+async function fetchPast6DaysUniqueStats(
   store: FallbackMemoryStore,
   pastKeys: string[]
-): Promise<Record<string, { visits: number; dailyUsers: number; weeklyNewUsers: number }>> {
+): Promise<Record<string, { dailyUsers: number; weeklyNewUsers: number }>> {
   const missingKeys = pastKeys.filter((d) => !store.pastDaysCache[d]);
   if (missingKeys.length > 0) {
     const fetched = await Promise.all(
       missingKeys.map(async (d) => {
-        const [visits, dailyUsers, weeklyNewUsers] = await Promise.all([
-          callCloudCounter("get", `daily-visits-${d}`),
-          callCloudCounter("get", `daily-users-${d}`),
-          callCloudCounter("get", `weekly-new-users-${d}`),
+        const [dailyUsers, weeklyNewUsers] = await Promise.all([
+          callCloudCounter("get", `v2-daily-users-${d}`),
+          callCloudCounter("get", `v2-weekly-users-${d}`),
         ]);
         return {
           date: d,
-          visits: visits ?? store.daily[d]?.dailyVisitors ?? 0,
-          dailyUsers: dailyUsers ?? store.daily[d]?.deviceIds.size ?? 0,
-          weeklyNewUsers: weeklyNewUsers ?? 0,
-          ok: visits !== null || dailyUsers !== null,
+          dailyUsers,
+          weeklyNewUsers,
         };
       })
     );
     for (const item of fetched) {
-      if (item.ok) {
+      // Cache only when both reads succeeded so transient failures never lock in 0
+      if (item.dailyUsers !== null && item.weeklyNewUsers !== null) {
         store.pastDaysCache[item.date] = {
-          visits: item.visits,
           dailyUsers: item.dailyUsers,
           weeklyNewUsers: item.weeklyNewUsers,
         };
@@ -365,255 +397,148 @@ async function fetchPast6DaysStats(
     }
   }
 
-  const out: Record<string, { visits: number; dailyUsers: number; weeklyNewUsers: number }> = {};
+  const out: Record<string, { dailyUsers: number; weeklyNewUsers: number }> = {};
   for (const d of pastKeys) {
     out[d] = store.pastDaysCache[d] ?? {
-      visits: store.daily[d]?.dailyVisitors ?? 0,
-      dailyUsers: store.daily[d]?.deviceIds.size ?? 0,
-      weeklyNewUsers: 0,
+      dailyUsers: store.daily[d]?.seenKeys.size ?? 0,
+      weeklyNewUsers: store.daily[d]?.weeklyNewCount ?? 0,
     };
   }
   return out;
 }
 
-async function handleCloudGet(currentLocation: string) {
+async function readCloudStats(currentLocation: string) {
   const last7Keys = getLast7DateKeys();
   const today = last7Keys[0];
   const past6Keys = last7Keys.slice(1);
   const { store, day } = getMemoryStore(today);
 
-  const [cloudDailyVisits, cloudDailyUsers, cloudTodayNewWeeklyUsers, pastStats] =
+  const [cloudTotalUsers, cloudDailyUsers, cloudTodayWeeklyUsers, pastStats] =
     await Promise.all([
-      callCloudCounter("get", `daily-visits-${today}`),
-      callCloudCounter("get", `daily-users-${today}`),
-      callCloudCounter("get", `weekly-new-users-${today}`),
-      fetchPast6DaysStats(store, past6Keys),
+      callCloudCounter("get", "v2-unique-users-total"),
+      callCloudCounter("get", `v2-daily-users-${today}`),
+      callCloudCounter("get", `v2-weekly-users-${today}`),
+      fetchPast6DaysUniqueStats(store, past6Keys),
     ]);
 
-  const todayVisits = Math.max(cloudDailyVisits ?? 0, day.dailyVisitors);
-  const todayUsers = Math.max(cloudDailyUsers ?? 0, day.deviceIds.size);
-  const todayWeeklyContribution = Math.max(
-    cloudTodayNewWeeklyUsers ?? 0,
-    todayUsers > 0 && Object.values(pastStats).every((p) => p.dailyUsers === 0)
-      ? todayUsers
-      : 0
+  const todayUsers = Math.max(
+    cloudDailyUsers ?? 0,
+    day.seenKeys.size > 0 ? 1 : 0
   );
-
-  const weeklyBreakdown: WeeklyDayStat[] = last7Keys.map((d) => {
-    if (d === today) {
-      return {
-        date: d,
-        label: formatDayShortLabel(d, today),
-        visits: todayVisits,
-        users: todayUsers,
-      };
-    }
-    const p = pastStats[d];
-    return {
-      date: d,
-      label: formatDayShortLabel(d, today),
-      visits: p.visits,
-      users: p.dailyUsers,
-    };
-  });
-
-  const weeklyVisitors = weeklyBreakdown.reduce((sum, item) => sum + item.visits, 0);
-  const pastWeeklyUsersSum = past6Keys.reduce((sum, d) => {
-    const p = pastStats[d];
-    // For past days before weekly-new-users existed, fall back to dailyUsers
-    return sum + (p.weeklyNewUsers > 0 ? p.weeklyNewUsers : p.dailyUsers);
-  }, 0);
-  const weeklyUsers = Math.max(
-    pastWeeklyUsersSum + todayWeeklyContribution,
+  const pastWeeklyUsersSum = past6Keys.reduce(
+    (sum, d) => sum + pastStats[d].weeklyNewUsers,
+    0
+  );
+  const todayWeeklyUsers = Math.max(
+    cloudTodayWeeklyUsers ?? 0,
+    day.weeklyNewCount
+  );
+  const weeklyUsers = Math.max(pastWeeklyUsersSum + todayWeeklyUsers, todayUsers);
+  const totalUniqueUsers = Math.max(
+    cloudTotalUsers ?? 0,
+    store.totalUniqueUsers,
+    weeklyUsers,
     todayUsers
   );
 
+  const weeklyBreakdown: WeeklyDayStat[] = last7Keys.map((d) => {
+    const users = d === today ? todayUsers : pastStats[d].dailyUsers;
+    return {
+      date: d,
+      label: formatDayShortLabel(d, today),
+      visits: users,
+      users,
+    };
+  });
+
   const { pageCounts, deviceList } = aggregateWeeklyMemory(store);
 
-  return NextResponse.json({
+  return {
     configured: true,
-    totalVisitors: Math.max(weeklyVisitors, weeklyUsers),
-    dailyVisitors: Math.max(todayVisits, todayUsers),
+    totalVisitors: totalUniqueUsers,
+    dailyVisitors: todayUsers,
     uniqueDevicesToday: todayUsers,
-    totalUniqueDevices: weeklyUsers,
-    weeklyVisitors: Math.max(weeklyVisitors, weeklyUsers),
+    totalUniqueDevices: totalUniqueUsers,
+    weeklyVisitors: weeklyUsers,
     weeklyUsers,
     weeklyBreakdown,
     currentLocation,
     locationCounts: buildLocationCounts(deviceList),
     pageCounts,
     deviceList,
-  });
+  };
 }
 
-async function handleCloudPost(options: {
-  path: string;
-  deviceId: string;
-  deviceLabel: string;
-  location: string;
-  isNewUser: boolean;
-  isNewUserToday: boolean;
-  isNewUserThisWeek: boolean;
-}) {
-  const last7Keys = getLast7DateKeys();
-  const today = last7Keys[0];
-  const past6Keys = last7Keys.slice(1);
-  const { store, day } = getMemoryStore(today);
+function attachVisitorCookies(
+  response: NextResponse,
+  visitorId: string,
+  today: string,
+  isSecure: boolean
+) {
+  const common = {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    path: "/",
+    secure: isSecure,
+  };
 
-  store.totalVisitors += 1;
-  day.dailyVisitors += 1;
-  day.pages[options.path] = (day.pages[options.path] ?? 0) + 1;
-
-  let shouldCountNewDailyUser = options.isNewUserToday;
-  let shouldCountNewWeeklyUser = options.isNewUserThisWeek;
-
-  if (options.deviceId) {
-    if (!store.allDeviceIds.has(options.deviceId)) {
-      store.allDeviceIds.add(options.deviceId);
-    }
-    if (!day.deviceIds.has(options.deviceId)) {
-      day.deviceIds.add(options.deviceId);
-    } else {
-      shouldCountNewDailyUser = false;
-    }
-
-    // Check if device appeared on any prior day in last 7 days in server memory
-    for (const dKey of past6Keys) {
-      if (store.daily[dKey]?.deviceIds.has(options.deviceId)) {
-        shouldCountNewWeeklyUser = false;
-        break;
-      }
-    }
-
-    const prevDevice = day.devices[options.deviceId];
-    day.devices[options.deviceId] = {
-      deviceId: options.deviceId,
-      deviceLabel: options.deviceLabel,
-      location: options.location,
-      visits: (prevDevice?.visits ?? 0) + 1,
-      lastPath: options.path,
-      lastSeenAt: Date.now(),
-    };
-  }
-
-  const [
-    cloudDailyVisits,
-    cloudDailyUsers,
-    cloudTodayWeeklyUsers,
-    pastStats,
-  ] = await Promise.all([
-    callCloudCounter("hit", `daily-visits-${today}`),
-    callCloudCounter(
-      shouldCountNewDailyUser ? "hit" : "get",
-      `daily-users-${today}`
-    ),
-    callCloudCounter(
-      shouldCountNewWeeklyUser ? "hit" : "get",
-      `weekly-new-users-${today}`
-    ),
-    fetchPast6DaysStats(store, past6Keys),
-  ]);
-
-  const todayVisits = Math.max(cloudDailyVisits ?? 0, day.dailyVisitors, 1);
-  const todayUsers = Math.max(cloudDailyUsers ?? 0, day.deviceIds.size, 1);
-  const todayWeeklyContribution = Math.max(
-    cloudTodayWeeklyUsers ?? 0,
-    shouldCountNewWeeklyUser ? 1 : 0
-  );
-
-  const weeklyBreakdown: WeeklyDayStat[] = last7Keys.map((d) => {
-    if (d === today) {
-      return {
-        date: d,
-        label: formatDayShortLabel(d, today),
-        visits: todayVisits,
-        users: todayUsers,
-      };
-    }
-    const p = pastStats[d];
-    return {
-      date: d,
-      label: formatDayShortLabel(d, today),
-      visits: p.visits,
-      users: p.dailyUsers,
-    };
+  response.cookies.set(COOKIE_VID, visitorId, {
+    ...common,
+    maxAge: 60 * 60 * 24 * 365,
   });
-
-  const weeklyVisitors = Math.max(
-    weeklyBreakdown.reduce((sum, item) => sum + item.visits, 0),
-    todayVisits
-  );
-  const pastWeeklyUsersSum = past6Keys.reduce((sum, d) => {
-    const p = pastStats[d];
-    return sum + (p.weeklyNewUsers > 0 ? p.weeklyNewUsers : p.dailyUsers);
-  }, 0);
-  const weeklyUsers = Math.max(
-    pastWeeklyUsersSum + todayWeeklyContribution,
-    todayUsers,
-    1
-  );
-
-  const { pageCounts, deviceList } = aggregateWeeklyMemory(store);
-
-  return NextResponse.json({
-    configured: true,
-    totalVisitors: Math.max(weeklyVisitors, weeklyUsers),
-    dailyVisitors: Math.max(todayVisits, todayUsers),
-    uniqueDevicesToday: todayUsers,
-    totalUniqueDevices: weeklyUsers,
-    weeklyVisitors: Math.max(weeklyVisitors, weeklyUsers),
-    weeklyUsers,
-    weeklyBreakdown,
-    currentLocation: options.location,
-    locationCounts: buildLocationCounts(deviceList),
-    pageCounts,
-    deviceList,
+  response.cookies.set(COOKIE_VDAY, today, {
+    ...common,
+    maxAge: 60 * 60 * 24 * 2,
   });
+  response.cookies.set(COOKIE_VWEEK, today, {
+    ...common,
+    maxAge: SEVEN_DAYS_TTL,
+  });
+  return response;
 }
 
-/** GET /api/visitors — returns Last 7 Days (last week only) visitor, unique device, and location stats. */
+/** GET /api/visitors — read-only unique visitor counts (never increments). */
 export async function GET(request: NextRequest) {
   const currentLocation = extractVisitorLocation(request);
   const config = getRedisConfig();
   if (!config) {
-    return handleCloudGet(currentLocation);
+    return NextResponse.json(await readCloudStats(currentLocation));
   }
 
   try {
     const last7Keys = getLast7DateKeys();
     const today = last7Keys[0];
-    const pipelineCmds: (string | number)[][] = [];
+    const pipelineCmds: (string | number)[][] = [["SCARD", ALL_USERS_KEY_V2]];
     for (const d of last7Keys) {
-      pipelineCmds.push(["GET", getDailyKey(d)]);
-      pipelineCmds.push(["SCARD", getDailyDevicesSetKey(d)]);
+      pipelineCmds.push(["SCARD", getDailyUsersSetKeyV2(d)]);
       pipelineCmds.push(["HGETALL", getPagesHashKey(d)]);
       pipelineCmds.push(["HGETALL", getDailyDeviceMetaHashKey(d)]);
     }
-    pipelineCmds.push(["SUNION", ...last7Keys.map((d) => getDailyDevicesSetKey(d))]);
+    pipelineCmds.push(["SUNION", ...last7Keys.map((d) => getDailyUsersSetKeyV2(d))]);
 
     const results = await runRedisPipeline(config, pipelineCmds);
+    const totalUniqueUsers = Number(results[0]?.result ?? 0) || 0;
     const weeklyBreakdown: WeeklyDayStat[] = [];
     const pageCounts: Record<string, number> = {};
     const mergedDevices = new Map<string, DeviceMeta>();
 
     for (let i = 0; i < last7Keys.length; i++) {
-      const offset = i * 4;
+      const offset = 1 + i * 3;
       const d = last7Keys[i];
-      const v = Number(results[offset]?.result ?? 0) || 0;
-      const u = Number(results[offset + 1]?.result ?? 0) || 0;
+      const u = Number(results[offset]?.result ?? 0) || 0;
       weeklyBreakdown.push({
         date: d,
         label: formatDayShortLabel(d, today),
-        visits: v,
+        visits: u,
         users: u,
       });
 
-      const dayPages = toNumberMap(parseHashReply(results[offset + 2]?.result));
+      const dayPages = toNumberMap(parseHashReply(results[offset + 1]?.result));
       for (const [p, cnt] of Object.entries(dayPages)) {
         pageCounts[p] = (pageCounts[p] ?? 0) + cnt;
       }
 
-      const dayDevices = parseDeviceMetaMap(parseHashReply(results[offset + 3]?.result));
+      const dayDevices = parseDeviceMetaMap(parseHashReply(results[offset + 2]?.result));
       for (const dev of dayDevices) {
         const existing = mergedDevices.get(dev.deviceId);
         if (!existing) {
@@ -632,20 +557,19 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    const unionResult = results[last7Keys.length * 4]?.result;
+    const unionResult = results[1 + last7Keys.length * 3]?.result;
     const weeklyUsers = Array.isArray(unionResult) ? unionResult.length : 0;
-    const weeklyVisitors = weeklyBreakdown.reduce((s, d) => s + d.visits, 0);
     const deviceList = Array.from(mergedDevices.values())
       .sort((a, b) => b.lastSeenAt - a.lastSeenAt)
       .slice(0, 50);
 
     return NextResponse.json({
       configured: true,
-      totalVisitors: weeklyVisitors,
-      dailyVisitors: weeklyBreakdown[0]?.visits ?? 0,
+      totalVisitors: Math.max(totalUniqueUsers, weeklyUsers),
+      dailyVisitors: weeklyBreakdown[0]?.users ?? 0,
       uniqueDevicesToday: weeklyBreakdown[0]?.users ?? 0,
-      totalUniqueDevices: weeklyUsers,
-      weeklyVisitors,
+      totalUniqueDevices: Math.max(totalUniqueUsers, weeklyUsers),
+      weeklyVisitors: weeklyUsers,
       weeklyUsers,
       weeklyBreakdown,
       currentLocation,
@@ -658,7 +582,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-/** POST /api/visitors — records visit and returns Last 7 Days (last week only) visitor stats. */
+/** POST /api/visitors — records a unique user visit at most once per day/week/all-time. */
 export async function POST(request: NextRequest) {
   let path = "/";
   let deviceId = "";
@@ -683,112 +607,235 @@ export async function POST(request: NextRequest) {
     clientLocation = sanitizeLocation(body?.location);
     isNewUser = body?.isNewUser === true;
     isNewUserToday = body?.isNewUserToday === true;
-    isNewUserThisWeek =
-      typeof body?.isNewUserThisWeek === "boolean"
-        ? body.isNewUserThisWeek
-        : isNewUser;
+    isNewUserThisWeek = body?.isNewUserThisWeek === true;
   } catch {
     path = "/";
   }
 
   const location = extractVisitorLocation(request, clientLocation);
 
+  // Never count crawlers, link previews, or prefetches as human visitors
+  if (isBotOrPrefetch(request)) {
+    const config = getRedisConfig();
+    if (!config) {
+      return NextResponse.json(await readCloudStats(location));
+    }
+    return GET(request);
+  }
+
+  const last7Keys = getLast7DateKeys();
+  const today = last7Keys[0];
+  const past6Keys = last7Keys.slice(1);
+  const valid7DaysSet = new Set(last7Keys);
+
+  const cookieVid = sanitizeDeviceId(request.cookies.get(COOKIE_VID)?.value);
+  const cookieDay = request.cookies.get(COOKIE_VDAY)?.value || "";
+  const cookieWeek = request.cookies.get(COOKIE_VWEEK)?.value || "";
+
+  const networkKey = buildFallbackNetworkKey(request);
+  const visitorId = cookieVid || deviceId || networkKey || `v-${randomUUID().slice(0, 12)}`;
+  const isSecure = request.nextUrl.protocol === "https:";
+
   const config = getRedisConfig();
   if (!config) {
-    return handleCloudPost({
-      path,
-      deviceId,
+    const { store, day } = getMemoryStore(today);
+
+    const seenInServerAllTime =
+      store.allVisitorKeys.has(visitorId) ||
+      (Boolean(deviceId) && store.allVisitorKeys.has(deviceId));
+    const seenInServerToday =
+      day.seenKeys.has(visitorId) ||
+      (Boolean(deviceId) && day.seenKeys.has(deviceId));
+    let seenInServerThisWeek = seenInServerToday;
+    if (!seenInServerThisWeek) {
+      for (const dKey of past6Keys) {
+        const pastDay = store.daily[dKey];
+        if (
+          pastDay &&
+          (pastDay.seenKeys.has(visitorId) ||
+            (Boolean(deviceId) && pastDay.seenKeys.has(deviceId)))
+        ) {
+          seenInServerThisWeek = true;
+          break;
+        }
+      }
+    }
+
+    const shouldCountAllTime = !cookieVid && isNewUser && !seenInServerAllTime;
+    const shouldCountDaily =
+      cookieDay !== today && isNewUserToday && !seenInServerToday;
+    const shouldCountWeekly =
+      (!cookieWeek || !valid7DaysSet.has(cookieWeek)) &&
+      isNewUserThisWeek &&
+      !seenInServerThisWeek;
+
+    store.allVisitorKeys.add(visitorId);
+    day.seenKeys.add(visitorId);
+    if (deviceId) {
+      store.allVisitorKeys.add(deviceId);
+      day.seenKeys.add(deviceId);
+    }
+    if (shouldCountAllTime) {
+      store.totalUniqueUsers = Math.max(
+        store.totalUniqueUsers + 1,
+        store.allVisitorKeys.size
+      );
+    }
+    if (shouldCountWeekly) {
+      day.weeklyNewCount += 1;
+    }
+
+    day.pages[path] = (day.pages[path] ?? 0) + 1;
+    const prevDevice = day.devices[visitorId];
+    day.devices[visitorId] = {
+      deviceId: visitorId,
       deviceLabel,
       location,
-      isNewUser,
-      isNewUserToday,
-      isNewUserThisWeek,
+      visits: (prevDevice?.visits ?? 0) + 1,
+      lastPath: path,
+      lastSeenAt: Date.now(),
+    };
+
+    const [
+      cloudTotalUsers,
+      cloudDailyUsers,
+      cloudTodayWeeklyUsers,
+      pastStats,
+    ] = await Promise.all([
+      callCloudCounter(
+        shouldCountAllTime ? "hit" : "get",
+        "v2-unique-users-total"
+      ),
+      callCloudCounter(
+        shouldCountDaily ? "hit" : "get",
+        `v2-daily-users-${today}`
+      ),
+      callCloudCounter(
+        shouldCountWeekly ? "hit" : "get",
+        `v2-weekly-users-${today}`
+      ),
+      fetchPast6DaysUniqueStats(store, past6Keys),
+    ]);
+
+    const todayUsers = Math.max(cloudDailyUsers ?? 0, day.seenKeys.size > 0 ? 1 : 0);
+    const pastWeeklyUsersSum = past6Keys.reduce(
+      (sum, d) => sum + pastStats[d].weeklyNewUsers,
+      0
+    );
+    const todayWeeklyUsers = Math.max(
+      cloudTodayWeeklyUsers ?? 0,
+      day.weeklyNewCount
+    );
+    const weeklyUsers = Math.max(
+      pastWeeklyUsersSum + todayWeeklyUsers,
+      todayUsers,
+      1
+    );
+    const totalUniqueUsers = Math.max(
+      cloudTotalUsers ?? 0,
+      store.totalUniqueUsers > 0 ? 1 : 0,
+      weeklyUsers,
+      todayUsers,
+      1
+    );
+
+    const weeklyBreakdown: WeeklyDayStat[] = last7Keys.map((d) => {
+      const users = d === today ? todayUsers : pastStats[d].dailyUsers;
+      return {
+        date: d,
+        label: formatDayShortLabel(d, today),
+        visits: users,
+        users,
+      };
     });
+
+    const { pageCounts, deviceList } = aggregateWeeklyMemory(store);
+
+    const res = NextResponse.json({
+      configured: true,
+      totalVisitors: totalUniqueUsers,
+      dailyVisitors: todayUsers,
+      uniqueDevicesToday: todayUsers,
+      totalUniqueDevices: totalUniqueUsers,
+      weeklyVisitors: weeklyUsers,
+      weeklyUsers,
+      weeklyBreakdown,
+      currentLocation: location,
+      locationCounts: buildLocationCounts(deviceList),
+      pageCounts,
+      deviceList,
+    });
+    return attachVisitorCookies(res, visitorId, today, isSecure);
   }
 
   try {
-    const last7Keys = getLast7DateKeys();
-    const today = last7Keys[0];
-    const dailyKey = getDailyKey(today);
     const pagesKey = getPagesHashKey(today);
-    const dailyDevicesKey = getDailyDevicesSetKey(today);
+    const dailyUsersKey = getDailyUsersSetKeyV2(today);
     const deviceMetaKey = getDailyDeviceMetaHashKey(today);
 
-    const commands: (string | number)[][] = [
-      ["INCR", TOTAL_KEY],
-      ["INCR", dailyKey],
-      ["EXPIRE", dailyKey, SEVEN_DAYS_TTL],
-      ["HINCRBY", pagesKey, path, 1],
-      ["EXPIRE", pagesKey, SEVEN_DAYS_TTL],
-    ];
-
-    if (deviceId) {
-      let existingVisits = 0;
-      try {
-        const existingRes = await runRedisPipeline(config, [
-          ["HGET", deviceMetaKey, deviceId],
-        ]);
-        const rawExisting = existingRes[0]?.result;
-        if (typeof rawExisting === "string") {
-          const parsed = JSON.parse(rawExisting) as { visits?: number };
-          existingVisits = Number(parsed.visits) || 0;
-        }
-      } catch {
-        existingVisits = 0;
+    let existingVisits = 0;
+    try {
+      const existingRes = await runRedisPipeline(config, [
+        ["HGET", deviceMetaKey, visitorId],
+      ]);
+      const rawExisting = existingRes[0]?.result;
+      if (typeof rawExisting === "string") {
+        const parsed = JSON.parse(rawExisting) as { visits?: number };
+        existingVisits = Number(parsed.visits) || 0;
       }
-
-      const metaValue = JSON.stringify({
-        deviceLabel,
-        location,
-        visits: existingVisits + 1,
-        lastPath: path,
-        lastSeenAt: Date.now(),
-      });
-
-      commands.push(
-        ["SADD", dailyDevicesKey, deviceId],
-        ["EXPIRE", dailyDevicesKey, SEVEN_DAYS_TTL],
-        ["SADD", ALL_DEVICES_KEY, deviceId],
-        ["HSET", deviceMetaKey, deviceId, metaValue],
-        ["EXPIRE", deviceMetaKey, SEVEN_DAYS_TTL]
-      );
+    } catch {
+      existingVisits = 0;
     }
 
-    await runRedisPipeline(config, commands);
+    const metaValue = JSON.stringify({
+      deviceLabel,
+      location,
+      visits: existingVisits + 1,
+      lastPath: path,
+      lastSeenAt: Date.now(),
+    });
 
-    // Aggregate last 7 days from Redis
-    const readCmds: (string | number)[][] = [];
+    await runRedisPipeline(config, [
+      ["SADD", ALL_USERS_KEY_V2, visitorId],
+      ["SADD", dailyUsersKey, visitorId],
+      ["EXPIRE", dailyUsersKey, SEVEN_DAYS_TTL],
+      ["HINCRBY", pagesKey, path, 1],
+      ["EXPIRE", pagesKey, SEVEN_DAYS_TTL],
+      ["HSET", deviceMetaKey, visitorId, metaValue],
+      ["EXPIRE", deviceMetaKey, SEVEN_DAYS_TTL],
+    ]);
+
+    const readCmds: (string | number)[][] = [["SCARD", ALL_USERS_KEY_V2]];
     for (const d of last7Keys) {
-      readCmds.push(["GET", getDailyKey(d)]);
-      readCmds.push(["SCARD", getDailyDevicesSetKey(d)]);
+      readCmds.push(["SCARD", getDailyUsersSetKeyV2(d)]);
       readCmds.push(["HGETALL", getPagesHashKey(d)]);
       readCmds.push(["HGETALL", getDailyDeviceMetaHashKey(d)]);
     }
-    readCmds.push(["SUNION", ...last7Keys.map((d) => getDailyDevicesSetKey(d))]);
+    readCmds.push(["SUNION", ...last7Keys.map((d) => getDailyUsersSetKeyV2(d))]);
 
     const results = await runRedisPipeline(config, readCmds);
+    const totalUniqueUsers = Number(results[0]?.result ?? 0) || 0;
     const weeklyBreakdown: WeeklyDayStat[] = [];
     const pageCounts: Record<string, number> = {};
     const mergedDevices = new Map<string, DeviceMeta>();
 
     for (let i = 0; i < last7Keys.length; i++) {
-      const offset = i * 4;
+      const offset = 1 + i * 3;
       const d = last7Keys[i];
-      const v = Number(results[offset]?.result ?? 0) || 0;
-      const u = Number(results[offset + 1]?.result ?? 0) || 0;
+      const u = Number(results[offset]?.result ?? 0) || 0;
       weeklyBreakdown.push({
         date: d,
         label: formatDayShortLabel(d, today),
-        visits: v,
+        visits: u,
         users: u,
       });
 
-      const dayPages = toNumberMap(parseHashReply(results[offset + 2]?.result));
+      const dayPages = toNumberMap(parseHashReply(results[offset + 1]?.result));
       for (const [p, cnt] of Object.entries(dayPages)) {
         pageCounts[p] = (pageCounts[p] ?? 0) + cnt;
       }
 
-      const dayDevices = parseDeviceMetaMap(parseHashReply(results[offset + 3]?.result));
+      const dayDevices = parseDeviceMetaMap(parseHashReply(results[offset + 2]?.result));
       for (const dev of dayDevices) {
         const existing = mergedDevices.get(dev.deviceId);
         if (!existing) {
@@ -807,20 +854,19 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const unionResult = results[last7Keys.length * 4]?.result;
+    const unionResult = results[1 + last7Keys.length * 3]?.result;
     const weeklyUsers = Array.isArray(unionResult) ? unionResult.length : 0;
-    const weeklyVisitors = weeklyBreakdown.reduce((s, d) => s + d.visits, 0);
     const deviceList = Array.from(mergedDevices.values())
       .sort((a, b) => b.lastSeenAt - a.lastSeenAt)
       .slice(0, 50);
 
-    return NextResponse.json({
+    const res = NextResponse.json({
       configured: true,
-      totalVisitors: weeklyVisitors,
-      dailyVisitors: weeklyBreakdown[0]?.visits ?? 0,
+      totalVisitors: Math.max(totalUniqueUsers, weeklyUsers),
+      dailyVisitors: weeklyBreakdown[0]?.users ?? 0,
       uniqueDevicesToday: weeklyBreakdown[0]?.users ?? 0,
-      totalUniqueDevices: weeklyUsers,
-      weeklyVisitors,
+      totalUniqueDevices: Math.max(totalUniqueUsers, weeklyUsers),
+      weeklyVisitors: weeklyUsers,
       weeklyUsers,
       weeklyBreakdown,
       currentLocation: location,
@@ -828,6 +874,7 @@ export async function POST(request: NextRequest) {
       pageCounts,
       deviceList,
     });
+    return attachVisitorCookies(res, visitorId, today, isSecure);
   } catch {
     return NextResponse.json(UNCONFIGURED_PAYLOAD);
   }

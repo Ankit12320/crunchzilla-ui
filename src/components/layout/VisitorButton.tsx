@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import Icon from "@/components/common/Icon";
 import {
@@ -13,6 +13,20 @@ import {
 
 const subscribe = () => () => {};
 
+interface VisitorApiResponse {
+  configured: boolean;
+  weeklyUsers: number | null;
+  uniqueDevicesToday: number | null;
+  totalUniqueDevices: number | null;
+  currentLocation: string | null;
+}
+
+// Module-level deduplication so route changes & strict-mode remounts never double-count
+let syncedDayKey = "";
+let inFlightSync: Promise<VisitorApiResponse | null> | null = null;
+let cachedVisitorData: VisitorApiResponse | null = null;
+let lastReadRefreshAt = 0;
+
 function formatRouteLabel(pathname: string): string {
   if (pathname === "/") return "Home";
   if (pathname === "/shop") return "Shop All";
@@ -23,6 +37,112 @@ function formatRouteLabel(pathname: string): string {
   return pathname;
 }
 
+function waitForStoreHydration(): Promise<void> {
+  if (typeof window === "undefined") return Promise.resolve();
+  if (useVisitorStore.persist.hasHydrated()) return Promise.resolve();
+  return new Promise((resolve) => {
+    const unsub = useVisitorStore.persist.onFinishHydration(() => {
+      unsub();
+      resolve();
+    });
+  });
+}
+
+async function syncUniqueVisitOnce(
+  pathname: string
+): Promise<VisitorApiResponse | null> {
+  const today = getTodayKey();
+
+  if (syncedDayKey === today && cachedVisitorData) {
+    return cachedVisitorData;
+  }
+  if (syncedDayKey === today && inFlightSync) {
+    return inFlightSync;
+  }
+
+  syncedDayKey = today;
+  inFlightSync = (async () => {
+    await waitForStoreHydration();
+
+    const snapshot = useVisitorStore.getState();
+    const isNewUser = !snapshot.syncedV2User;
+    const isNewUserToday = snapshot.syncedV2Date !== today;
+    const validWeekKeys = new Set(getLast7DayKeys());
+    const syncedV2Dates = snapshot.syncedV2Dates || [];
+    const isNewUserThisWeek =
+      !syncedV2Dates.some((d) => validWeekKeys.has(d)) &&
+      !(snapshot.syncedV2Date && validWeekKeys.has(snapshot.syncedV2Date));
+
+    const label = formatRouteLabel(pathname);
+    const deviceLabel = detectDeviceLabel();
+    const fallbackLocation = detectLocationFallback();
+    const activeDeviceId = snapshot.recordPageVisit(
+      pathname,
+      label,
+      deviceLabel,
+      fallbackLocation
+    );
+
+    try {
+      const res = await fetch("/api/visitors", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          path: pathname,
+          deviceId: activeDeviceId,
+          deviceLabel,
+          location: fallbackLocation,
+          isNewUser,
+          isNewUserToday,
+          isNewUserThisWeek,
+        }),
+      });
+      if (!res.ok) return null;
+      const data = (await res.json()) as VisitorApiResponse;
+      if (data && data.configured === true) {
+        useVisitorStore.getState().markV2Synced(today);
+        if (typeof data.currentLocation === "string" && data.currentLocation) {
+          useVisitorStore
+            .getState()
+            .updateDeviceLocation(activeDeviceId, data.currentLocation);
+        }
+        cachedVisitorData = data;
+        lastReadRefreshAt = Date.now();
+        return data;
+      }
+      return null;
+    } catch {
+      syncedDayKey = "";
+      return null;
+    } finally {
+      inFlightSync = null;
+    }
+  })();
+
+  return inFlightSync;
+}
+
+async function fetchLatestUniqueCount(): Promise<VisitorApiResponse | null> {
+  try {
+    const res = await fetch("/api/visitors", {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as VisitorApiResponse;
+    if (data && data.configured === true) {
+      cachedVisitorData = data;
+      lastReadRefreshAt = Date.now();
+      return data;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export default function VisitorButton() {
   const isMounted = useSyncExternalStore(
     subscribe,
@@ -30,79 +150,49 @@ export default function VisitorButton() {
     () => false
   );
 
-  const [weeklyUsers, setWeeklyUsers] = useState<number | null>(null);
-  const [uniqueDevicesToday, setUniqueDevicesToday] = useState<number | null>(null);
-  const lastPostedRef = useRef<string>("");
+  const [weeklyUsers, setWeeklyUsers] = useState<number | null>(
+    () => cachedVisitorData?.weeklyUsers ?? null
+  );
+  const [uniqueDevicesToday, setUniqueDevicesToday] = useState<number | null>(
+    () => cachedVisitorData?.uniqueDevicesToday ?? null
+  );
   const pathname = usePathname() || "/";
 
   const localDevices = useVisitorStore((s) => s.devices);
-  const recordPageVisit = useVisitorStore((s) => s.recordPageVisit);
-  const updateDeviceLocation = useVisitorStore((s) => s.updateDeviceLocation);
-  const markGlobalSynced = useVisitorStore((s) => s.markGlobalSynced);
 
   useEffect(() => {
-    const today = getTodayKey();
-    const postKey = `${today}:${pathname}`;
-    if (lastPostedRef.current === postKey) return;
-    lastPostedRef.current = postKey;
-
-    const snapshot = useVisitorStore.getState();
-    const isNewUser = !snapshot.hasSyncedGlobalUser;
-    const isNewUserToday = snapshot.syncedDate !== today;
-    const validWeekKeys = new Set(getLast7DayKeys());
-    const syncedDates = snapshot.syncedDates || [];
-    const isNewUserThisWeek =
-      !syncedDates.some((d) => validWeekKeys.has(d)) &&
-      !(snapshot.syncedDate && validWeekKeys.has(snapshot.syncedDate));
-
-    const label = formatRouteLabel(pathname);
-    const deviceLabel = detectDeviceLabel();
-    const fallbackLocation = detectLocationFallback();
-    const activeDeviceId = recordPageVisit(
-      pathname,
-      label,
-      deviceLabel,
-      fallbackLocation
-    );
-
     let active = true;
-    fetch("/api/visitors", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        path: pathname,
-        deviceId: activeDeviceId,
-        deviceLabel,
-        location: fallbackLocation,
-        isNewUser,
-        isNewUserToday,
-        isNewUserThisWeek,
-      }),
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active || !data || data.configured !== true) return;
-        markGlobalSynced(today);
-        if (typeof data.currentLocation === "string" && data.currentLocation) {
-          updateDeviceLocation(activeDeviceId, data.currentLocation);
-        }
-        if (typeof data.uniqueDevicesToday === "number") {
-          setUniqueDevicesToday(data.uniqueDevicesToday);
-        }
-        if (typeof data.weeklyUsers === "number") {
-          setWeeklyUsers(data.weeklyUsers);
-        } else if (typeof data.totalUniqueDevices === "number") {
-          setWeeklyUsers(data.totalUniqueDevices);
-        }
-      })
-      .catch(() => {
-        // Fallback to local count when offline
-      });
+
+    const applyData = (data: VisitorApiResponse | null) => {
+      if (!active || !data) return;
+      if (typeof data.uniqueDevicesToday === "number") {
+        setUniqueDevicesToday(data.uniqueDevicesToday);
+      }
+      if (typeof data.weeklyUsers === "number") {
+        setWeeklyUsers(data.weeklyUsers);
+      } else if (typeof data.totalUniqueDevices === "number") {
+        setWeeklyUsers(data.totalUniqueDevices);
+      }
+    };
+
+    syncUniqueVisitOnce(pathname).then(applyData);
+
+    // Refresh via read-only GET when returning to tab or periodically so new unique users show up
+    const refreshIfStale = () => {
+      if (document.visibilityState === "hidden") return;
+      if (Date.now() - lastReadRefreshAt < 30_000) return;
+      fetchLatestUniqueCount().then(applyData);
+    };
+
+    const intervalId = window.setInterval(refreshIfStale, 45_000);
+    document.addEventListener("visibilitychange", refreshIfStale);
 
     return () => {
       active = false;
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", refreshIfStale);
     };
-  }, [pathname, recordPageVisit, updateDeviceLocation, markGlobalSynced]);
+  }, [pathname]);
 
   const displayCount = useMemo(() => {
     if (!isMounted) return 1;

@@ -25,6 +25,9 @@ interface VisitorState {
   hasSyncedGlobalUser: boolean;
   syncedDate: string;
   syncedDates: string[];
+  syncedV2User: boolean;
+  syncedV2Date: string;
+  syncedV2Dates: string[];
   pages: Record<string, DailyPageVisit>;
   devices: Record<string, UniqueDeviceRecord>;
   ensureDeviceId: () => string;
@@ -36,27 +39,36 @@ interface VisitorState {
   ) => string;
   updateDeviceLocation: (deviceId: string, location: string) => void;
   markGlobalSynced: (dateKey: string) => void;
+  markV2Synced: (dateKey: string) => void;
 }
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
+function formatIstDateKey(dateObj: Date): string {
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(dateObj);
+  } catch {
+    const year = dateObj.getFullYear();
+    const month = String(dateObj.getMonth() + 1).padStart(2, "0");
+    const day = String(dateObj.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+}
+
 export function getTodayKey(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+  return formatIstDateKey(new Date());
 }
 
 export function getLast7DayKeys(): string[] {
   const keys: string[] = [];
   const now = Date.now();
   for (let i = 0; i < 7; i++) {
-    const d = new Date(now - i * 24 * 60 * 60 * 1000);
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    keys.push(`${year}-${month}-${day}`);
+    keys.push(formatIstDateKey(new Date(now - i * 24 * 60 * 60 * 1000)));
   }
   return keys;
 }
@@ -113,6 +125,9 @@ export const useVisitorStore = create<VisitorState>()(
       hasSyncedGlobalUser: false,
       syncedDate: "",
       syncedDates: [],
+      syncedV2User: false,
+      syncedV2Date: "",
+      syncedV2Dates: [],
       pages: {},
       devices: {},
       ensureDeviceId: () => {
@@ -202,6 +217,21 @@ export const useVisitorStore = create<VisitorState>()(
           syncedDates: merged,
         });
       },
+      markV2Synced: (dateKey) => {
+        const validSet = new Set(getLast7DayKeys());
+        const existing = get().syncedV2Dates || [];
+        const merged = Array.from(new Set([...existing, dateKey])).filter((d) =>
+          validSet.has(d)
+        );
+        set({
+          hasSyncedGlobalUser: true,
+          syncedDate: dateKey,
+          syncedDates: merged,
+          syncedV2User: true,
+          syncedV2Date: dateKey,
+          syncedV2Dates: merged,
+        });
+      },
     }),
     {
       name: "crunchzilla-daily-visitors",
@@ -212,6 +242,9 @@ export const useVisitorStore = create<VisitorState>()(
         hasSyncedGlobalUser: state.hasSyncedGlobalUser,
         syncedDate: state.syncedDate,
         syncedDates: state.syncedDates,
+        syncedV2User: state.syncedV2User,
+        syncedV2Date: state.syncedV2Date,
+        syncedV2Dates: state.syncedV2Dates,
         pages: state.pages,
         devices: state.devices,
       }),
