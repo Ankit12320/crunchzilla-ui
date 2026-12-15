@@ -5,6 +5,7 @@ export const dynamic = "force-dynamic";
 
 const ALL_USERS_KEY_V4 = "crunchzilla:visitors:v4:all_users";
 const CLOUD_COUNTER_BASE = "https://countapi.mileshilliard.com/api/v1";
+const V4_START_DATE = "2026-12-15";
 const PROD_NAMESPACE = "crunchzilla_in";
 const PREVIEW_NAMESPACE = "crunchzilla_preview";
 const SEVEN_DAYS_TTL = 60 * 60 * 24 * 7;
@@ -380,19 +381,27 @@ async function callCloudCounter(
   key: string
 ): Promise<number | null> {
   const safeKey = `${namespace}_${key}`.replace(/[^a-zA-Z0-9_]/g, "_");
-  try {
-    const res = await fetch(`${CLOUD_COUNTER_BASE}/${action}/${safeKey}`, {
-      method: "GET",
-      cache: "no-store",
-      signal: AbortSignal.timeout(7500),
-    });
-    if (!res.ok) return res.status === 404 ? 0 : null;
-    const data = (await res.json()) as { value?: unknown };
-    const val = Number(data?.value);
-    return Number.isFinite(val) ? val : null;
-  } catch {
-    return null;
+  const attempts = action === "get" ? 2 : 1;
+  const timeoutMs = action === "hit" ? 10000 : 8000;
+
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      const res = await fetch(`${CLOUD_COUNTER_BASE}/${action}/${safeKey}`, {
+        method: "GET",
+        cache: "no-store",
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (res.status === 404) return 0;
+      if (res.ok) {
+        const data = (await res.json()) as { value?: unknown };
+        const val = Number(data?.value);
+        if (Number.isFinite(val)) return val;
+      }
+    } catch {
+      // Retry idempotent "get" once on transient timeout/network error
+    }
   }
+  return null;
 }
 
 async function fetchPast6DaysUniqueStats(
@@ -400,7 +409,13 @@ async function fetchPast6DaysUniqueStats(
   store: FallbackMemoryStore,
   pastKeys: string[]
 ): Promise<Record<string, { dailyUsers: number; weeklyNewUsers: number }>> {
-  const missingKeys = pastKeys.filter((d) => !store.pastDaysCache[d]);
+  const missingKeys = pastKeys.filter((d) => {
+    if (d < V4_START_DATE) {
+      store.pastDaysCache[d] = { dailyUsers: 0, weeklyNewUsers: 0 };
+      return false;
+    }
+    return !store.pastDaysCache[d];
+  });
   if (missingKeys.length > 0) {
     const fetched = await Promise.all(
       missingKeys.map(async (d) => {
@@ -456,6 +471,14 @@ async function readCloudStats(namespace: string, currentLocation: string) {
       callCloudCounter(namespace, "get", `v4_weekly_${today}`),
       fetchPast6DaysUniqueStats(namespace, store, past6Keys),
     ]);
+
+  if (
+    cloudDailyUsers === null &&
+    cloudTodayWeeklyUsers === null &&
+    day.uniqueUserIds.size === 0
+  ) {
+    return UNCONFIGURED_PAYLOAD;
+  }
 
   const todayUsers = Math.max(cloudDailyUsers ?? 0, day.uniqueUserIds.size);
   const pastWeeklyUsersSum = past6Keys.reduce(
@@ -757,6 +780,11 @@ export async function POST(request: NextRequest) {
       fetchPast6DaysUniqueStats(namespace, store, past6Keys),
     ]);
 
+    const hitFailed =
+      (shouldCountAllTime && cloudTotalUsers === null) ||
+      (shouldCountDaily && cloudDailyUsers === null) ||
+      (shouldCountWeekly && cloudTodayWeeklyUsers === null);
+
     const todayUsers = Math.max(cloudDailyUsers ?? 0, day.uniqueUserIds.size);
     const pastWeeklyUsersSum = past6Keys.reduce(
       (sum, d) => sum + pastStats[d].weeklyNewUsers,
@@ -789,6 +817,7 @@ export async function POST(request: NextRequest) {
     const res = NextResponse.json(
       {
         configured: true,
+        synced: !hitFailed,
         totalVisitors: totalUniqueUsers,
         dailyVisitors: todayUsers,
         uniqueDevicesToday: todayUsers,
@@ -803,7 +832,7 @@ export async function POST(request: NextRequest) {
       },
       { headers: NO_STORE_HEADERS }
     );
-    return attachVisitorCookies(res, visitorId, today, isSecure);
+    return hitFailed ? res : attachVisitorCookies(res, visitorId, today, isSecure);
   }
 
   try {

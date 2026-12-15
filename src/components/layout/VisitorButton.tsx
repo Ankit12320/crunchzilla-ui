@@ -15,6 +15,7 @@ const subscribe = () => () => {};
 
 interface VisitorApiResponse {
   configured: boolean;
+  synced?: boolean;
   weeklyUsers: number | null;
   uniqueDevicesToday: number | null;
   totalUniqueDevices: number | null;
@@ -136,12 +137,14 @@ async function syncUniqueVisitOnce(
       if (!res.ok) return null;
       const data = (await res.json()) as VisitorApiResponse;
       if (data && data.configured === true) {
-        useVisitorStore
-          .getState()
-          .markV4Synced(
-            today,
-            typeof data.weeklyUsers === "number" ? data.weeklyUsers : undefined
-          );
+        if (data.synced !== false) {
+          useVisitorStore
+            .getState()
+            .markV4Synced(
+              today,
+              typeof data.weeklyUsers === "number" ? data.weeklyUsers : undefined
+            );
+        }
         if (typeof data.currentLocation === "string" && data.currentLocation) {
           useVisitorStore
             .getState()
