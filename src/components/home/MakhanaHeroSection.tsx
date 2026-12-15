@@ -18,28 +18,20 @@ export default function MakhanaHeroSection() {
   return (
     <section
       aria-label="Artisanal Mithila Makhana Hero"
-      className="relative w-full overflow-hidden bg-gradient-to-b from-[#FCFAF6] via-[#FAF7F2] to-[#F7F4EE] pt-8 pb-12 sm:pt-12 sm:pb-16 md:py-20 border-b border-surface-container"
+      className="relative w-full overflow-hidden bg-surface pt-8 pb-12 sm:pt-12 sm:pb-16 md:py-20 border-b border-outline-variant"
     >
-      {/* Subtle Warm Amber Ambient Glow */}
-      <div
-        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[600px] w-full max-w-7xl bg-[radial-gradient(ellipse_at_top,_rgba(242,201,76,0.18),_transparent_70%)] blur-3xl -z-10"
-        aria-hidden="true"
-      />
-
       {/* Elegant Rain of Makhana Visual Effect */}
       <MakhanaRain />
 
       <div className="container-page relative z-20">
-        {/* Minimal, High-End Centered Introduction with Sequential Window Opening */}
+        {/* Minimal, High-End Centered Introduction */}
         <div className="mx-auto max-w-3xl text-center space-y-4">
           <div
             style={{ animationDelay: "100ms" }}
-            className="inline-flex items-center gap-2 rounded-full bg-golden-sand/90 border border-amber-900/15 px-4 py-1.5 shadow-xs backdrop-blur-xs animate-window-card"
+            className="inline-flex items-center gap-2 font-hand text-[26px] sm:text-[32px] font-bold leading-none text-roasted-terracotta animate-window-card"
           >
-            <Icon name="spa" className="text-[17px] text-secondary" />
-            <span className="text-label-sm font-bold uppercase tracking-wider text-primary">
-              Mithila Origin • 100% Hand-Harvested
-            </span>
+            <Icon name="spa" className="text-[20px] text-secondary" />
+            <span>Mithila Origin • 100% Hand-Harvested</span>
           </div>
 
           <h2
@@ -48,6 +40,11 @@ export default function MakhanaHeroSection() {
           >
             Artisanal Mithila Makhana
           </h2>
+
+          <span
+            aria-hidden="true"
+            className="mx-auto block h-[3px] w-14 rounded-sm bg-warm-amber"
+          />
 
           <p
             style={{ animationDelay: "300ms" }}
@@ -65,7 +62,7 @@ export default function MakhanaHeroSection() {
             <button
               type="button"
               onClick={scrollToExplore}
-              className="inline-flex w-full sm:w-auto min-h-[46px] items-center justify-center gap-2 rounded-full bg-roasted-terracotta px-8 py-3 text-title-sm font-bold text-pure-parchment shadow-premium-sm transition-all duration-300 hover:bg-primary hover:shadow-premium-hover hover:-translate-y-0.5 active:scale-95"
+              className="inline-flex w-full sm:w-auto min-h-[46px] items-center justify-center gap-2 rounded-[6px] bg-roasted-terracotta px-7 py-3 text-title-sm font-semibold text-pure-parchment shadow-xs transition-all duration-200 hover:bg-tertiary active:scale-95"
             >
               <span>Explore Makhana Grades</span>
               <Icon name="arrow_downward" className="text-[18px]" />
@@ -77,7 +74,7 @@ export default function MakhanaHeroSection() {
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-full sm:w-auto min-h-[46px] items-center justify-center gap-2 rounded-full bg-whatsapp-emerald px-6 py-3 text-title-sm font-bold text-pure-parchment shadow-premium-sm transition-all duration-300 hover:bg-secondary hover:shadow-premium-hover hover:-translate-y-0.5 active:scale-95"
+              className="inline-flex w-full sm:w-auto min-h-[46px] items-center justify-center gap-2 rounded-[6px] bg-whatsapp-emerald px-6 py-3 text-title-sm font-semibold text-pure-parchment shadow-xs transition-all duration-200 hover:bg-secondary active:scale-95"
             >
               <Icon name="chat" className="text-[18px]" />
               <span>Order on WhatsApp</span>
@@ -90,27 +87,20 @@ export default function MakhanaHeroSection() {
           style={{ animationDelay: "500ms" }}
           className="mt-8 sm:mt-12 mx-auto max-w-5xl animate-window-reveal"
         >
-          <div className="group relative overflow-hidden rounded-3xl bg-pure-parchment border border-amber-900/15 shadow-2xl transition-all duration-700 hover:shadow-premium-hover animate-float-gentle">
-            {/* Subtle Window Header Bar */}
-            <div className="flex items-center justify-between border-b border-surface-container bg-surface-container-low/80 px-4 sm:px-6 py-2.5 text-label-xs text-on-surface-variant">
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1.5" aria-hidden="true">
-                  <span className="h-2.5 w-2.5 rounded-full bg-roasted-terracotta/70" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-warm-amber/70" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-botanical-forest/70" />
-                </div>
-                <span className="font-semibold uppercase tracking-wider text-[11px] text-primary/80 ml-1">
-                  Crunchzilla Origin Window • Darbhanga & Madhubani
-                </span>
-              </div>
-              <span className="hidden sm:inline-flex items-center gap-1 font-medium text-whatsapp-emerald text-[11px]">
+          <div className="group relative overflow-hidden rounded-[14px] bg-pure-parchment border border-outline-variant shadow-[0_8px_24px_-10px_rgba(31,46,74,0.2)] transition-all duration-500">
+            {/* Clean Heritage Caption Strip */}
+            <div className="flex items-center justify-between border-b border-outline-variant bg-surface/60 px-4 sm:px-6 py-2.5 text-label-xs text-on-surface-variant">
+              <span className="font-semibold uppercase tracking-wider text-[11px] text-primary">
+                Mithila Origin • Darbhanga &amp; Madhubani
+              </span>
+              <span className="hidden sm:inline-flex items-center gap-1 font-semibold text-secondary text-[11px]">
                 <Icon name="check_circle" className="text-[13px]" />
                 Fresh Harvest Batch Ready
               </span>
             </div>
 
-            <div className="p-2 sm:p-3 bg-surface-container-low/40">
-              <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden rounded-2xl bg-surface-container-low">
+            <div className="p-2 sm:p-2.5 bg-pure-parchment">
+              <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden rounded-[10px] bg-surface-container">
                 <Image
                   src={IMAGES.hero.makhanaHeroAi}
                   alt="Premium natural Makhana from Crunchzilla"

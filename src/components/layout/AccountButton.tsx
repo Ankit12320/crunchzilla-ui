@@ -26,7 +26,7 @@ export default function AccountButton() {
       <Link
         href="/login"
         aria-label="Account Login"
-        className="flex h-11 w-11 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-high"
+        className="flex h-9 w-9 sm:h-[38px] sm:w-[38px] items-center justify-center rounded-[11px] border border-outline-variant bg-surface text-primary transition-all duration-200 hover:bg-pure-parchment hover:border-roasted-terracotta hover:text-roasted-terracotta"
       >
         <Icon name="person" className="text-[22px]" />
       </Link>
@@ -38,7 +38,7 @@ export default function AccountButton() {
       <Link
         href="/login"
         aria-label="Account Login"
-        className="flex h-11 w-11 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-primary active:scale-95"
+        className="flex h-9 w-9 sm:h-[38px] sm:w-[38px] items-center justify-center rounded-[11px] border border-outline-variant bg-surface text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-pure-parchment hover:border-roasted-terracotta hover:text-roasted-terracotta hover:shadow-sm active:scale-95"
       >
         <Icon name="person" className="text-[22px]" />
       </Link>
@@ -54,9 +54,11 @@ export default function AccountButton() {
         onClick={() => setDropdownOpen((o) => !o)}
         aria-label={`User account: ${user.name}`}
         aria-expanded={dropdownOpen}
-        className="flex h-10 w-10 items-center justify-center rounded-full bg-roasted-terracotta text-label-md font-bold text-pure-parchment shadow-sm transition-all hover:bg-primary active:scale-95"
+        className="flex h-9 w-9 sm:h-[38px] sm:w-[38px] items-center justify-center rounded-[11px] border border-outline-variant bg-surface text-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-pure-parchment hover:border-roasted-terracotta hover:text-pure-parchment active:scale-95 group"
       >
-        {initial}
+        <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-primary text-xs font-bold text-pure-parchment transition-colors group-hover:bg-roasted-terracotta">
+          {initial}
+        </span>
       </button>
 
       {dropdownOpen && (

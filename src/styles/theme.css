@@ -7,8 +7,10 @@
 
 @theme inline {
   /* ── Fonts (loaded via next/font in app/layout.tsx) ── */
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-playfair), ui-serif, Georgia, serif;
+  --font-sans: var(--font-work-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant), ui-serif, Georgia, serif;
+  --font-hand: var(--font-caveat), cursive;
+  --font-mono: var(--font-ibm-mono), ui-monospace, SFMono-Regular, monospace;
 
   /* ── shadcn/ui bridge ── */
   --color-background: var(--background);
@@ -36,60 +38,60 @@
   --radius-xl: calc(var(--radius) * 1.5);
   --radius-2xl: calc(var(--radius) * 2);
 
-  /* ── MD3 surfaces (Warm Cream & Natural Earthy Tones) ── */
-  --color-surface: #fcfaf6;
-  --color-surface-dim: #dcd8d0;
-  --color-surface-bright: #ffffff;
-  --color-surface-variant: #e8e2d6;
-  --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #f7f4ee;
-  --color-surface-container: #f1ece2;
-  --color-surface-container-high: #eae3d5;
-  --color-surface-container-highest: #e2dac8;
-  --color-on-surface: #1e1b18;
-  --color-on-surface-variant: #5c4a3e;
-  --color-inverse-surface: #2d2824;
-  --color-inverse-on-surface: #f7f4ee;
-  --color-outline: #8d7668;
-  --color-outline-variant: #dfc7b7;
+  /* ── Bihari Heritage surfaces (Kagzi Cream & Crisp Paper Ivory) ── */
+  --color-surface: #f6f0e1;
+  --color-surface-dim: #e4d9c0;
+  --color-surface-bright: #fffdf8;
+  --color-surface-variant: #efe7d3;
+  --color-surface-container-lowest: #fffdf8;
+  --color-surface-container-low: #fffdf8;
+  --color-surface-container: #efe7d3;
+  --color-surface-container-high: #e4d9c0;
+  --color-surface-container-highest: #dcd0b4;
+  --color-on-surface: #2a2118;
+  --color-on-surface-variant: #7a6d58;
+  --color-inverse-surface: #1f2e4a;
+  --color-inverse-on-surface: #f6f0e1;
+  --color-outline: #8b7e6a;
+  --color-outline-variant: #e4d9c0;
 
-  /* ── MD3 primary (roasted brown) ── */
+  /* ── Primary heritage accent (Deep Indigo) ── */
   --color-on-primary: #ffffff;
-  --color-primary-container: #b45309;
-  --color-on-primary-container: #fff1eb;
-  --color-primary-fixed: #ffdbca;
-  --color-primary-fixed-dim: #ffb68e;
-  --color-on-primary-fixed: #331200;
+  --color-primary-container: #b23a2e;
+  --color-on-primary-container: #fffdf8;
+  --color-primary-fixed: #e4d9c0;
+  --color-primary-fixed-dim: #d9a02e;
+  --color-on-primary-fixed: #1f2e4a;
 
-  /* ── MD3 secondary (leaf green) ── */
+  /* ── Secondary accent (Neem Leaf Green) ── */
   --color-on-secondary: #ffffff;
-  --color-secondary-container: #bdefbf;
-  --color-on-secondary-container: #426e48;
-  --color-secondary-fixed: #bdefbf;
-  --color-on-secondary-fixed: #002109;
+  --color-secondary-container: #f1f6ec;
+  --color-on-secondary-container: #4c6b3f;
+  --color-secondary-fixed: #dce8d2;
+  --color-on-secondary-fixed: #1f3317;
 
-  /* ── MD3 tertiary ── */
-  --color-tertiary: #884400;
-  --color-tertiary-container: #ad5800;
-  --color-on-tertiary-container: #fff1e9;
-  --color-tertiary-fixed: #ffdcc5;
-  --color-on-tertiary-fixed: #301400;
+  /* ── Tertiary accent (Sindoor Crimson) ── */
+  --color-tertiary: #8e2c22;
+  --color-tertiary-container: #b23a2e;
+  --color-on-tertiary-container: #fffdf8;
+  --color-tertiary-fixed: #f9e3df;
+  --color-on-tertiary-fixed: #5c1414;
 
-  /* ── MD3 error ── */
-  --color-error: #ba1a1a;
-  --color-error-container: #ffdad6;
-  --color-on-error-container: #93000a;
+  /* ── Error ── */
+  --color-error: #b91c1c;
+  --color-error-container: #fee2e2;
+  --color-on-error-container: #7f1d1d;
 
   /* ── Brand palette ── */
-  --color-golden-sand: #f8edc9;
-  --color-warm-cream: #faf6ef;
-  --color-pure-parchment: #ffffff;
-  --color-cardamom-light: #e7efe8;
-  --color-roasted-terracotta: #b45309;
-  --color-warm-amber: #d97706;
-  --color-spiced-tangerine: #e67e22;
-  --color-botanical-forest: #2e5a36;
-  --color-charcoal-bark: #1f2937;
+  --color-golden-sand: #f6f0e1;
+  --color-warm-cream: #f6f0e1;
+  --color-pure-parchment: #fffdf8;
+  --color-cardamom-light: #f1f6ec;
+  --color-roasted-terracotta: #b23a2e;
+  --color-warm-amber: #d9a02e;
+  --color-spiced-tangerine: #d9a02e;
+  --color-botanical-forest: #4c6b3f;
+  --color-charcoal-bark: #1f2e4a;
   --color-whatsapp-emerald: #25d366;
 
   /* ── Type scale ── */
@@ -160,26 +162,26 @@
 
 /* shadcn/ui semantic variables mapped onto the brand palette */
 :root {
-  --background: #fbf9f6;
-  --foreground: #1b1c1a;
-  --card: #ffffff;
-  --card-foreground: #1b1c1a;
-  --popover: #ffffff;
-  --popover-foreground: #1b1c1a;
-  --primary: #903f00;
+  --background: #f6f0e1;
+  --foreground: #2a2118;
+  --card: #fffdf8;
+  --card-foreground: #2a2118;
+  --popover: #fffdf8;
+  --popover-foreground: #2a2118;
+  --primary: #1f2e4a;
   --primary-foreground: #ffffff;
-  --secondary: #3c6843;
+  --secondary: #4c6b3f;
   --secondary-foreground: #ffffff;
-  --muted: #efeeeb;
-  --muted-foreground: #564338;
-  --accent: #eae8e5;
-  --accent-foreground: #1b1c1a;
-  --destructive: #ba1a1a;
-  --border: #ddc1b3;
-  --input: #ddc1b3;
-  --ring: #903f00;
+  --muted: #efe7d3;
+  --muted-foreground: #7a6d58;
+  --accent: #f6f0e1;
+  --accent-foreground: #1f2e4a;
+  --destructive: #b91c1c;
+  --border: #e4d9c0;
+  --input: #e4d9c0;
+  --ring: #1f2e4a;
   --radius: 0.5rem;
 
-  /* Sticky header = 5rem nav row (announcement bar disabled) */
-  --header-height: 5rem;
+  /* Sticky header = 72px desktop / 64px mobile */
+  --header-height: 4.5rem;
 }

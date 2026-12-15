@@ -6,8 +6,8 @@ import { whatsappLink } from "@/lib/whatsapp";
 
 export default function PantryBanner() {
   return (
-    <div className="mt-12 grid grid-cols-1 items-center gap-8 rounded-2xl bg-pure-parchment p-6 shadow-premium-md border border-amber-900/10 md:p-8 lg:grid-cols-12">
-      <div className="relative h-64 overflow-hidden rounded-xl shadow-xs lg:col-span-5 lg:h-full lg:min-h-72">
+    <div className="mt-12 grid grid-cols-1 items-center gap-8 rounded-[14px] bg-pure-parchment p-6 border border-outline-variant shadow-[0_2px_8px_rgba(31,46,74,0.05)] md:p-8 lg:grid-cols-12">
+      <div className="relative h-64 overflow-hidden rounded-[10px] border border-outline-variant lg:col-span-5 lg:h-full lg:min-h-72">
         <Image
           src={IMAGES.pantry.sesameSeeds}
           alt="Spoonful of golden wholesome sesame seeds used for Crunchzilla authentic pantry"
@@ -17,10 +17,10 @@ export default function PantryBanner() {
         />
       </div>
       <div className="space-y-4 lg:col-span-7">
-        <span className="inline-block rounded-full bg-cardamom-light/80 border border-botanical-forest/10 px-3.5 py-1 text-label-sm font-semibold uppercase tracking-wider text-botanical-forest shadow-xs">
+        <span className="inline-block rounded bg-cardamom-light border border-[#dce8d2] px-3 py-1 text-label-sm font-semibold uppercase tracking-wider text-secondary">
           Heritage Pantry Collection
         </span>
-        <h3 className="font-display text-headline-md font-bold text-on-surface">
+        <h3 className="font-display text-headline-md font-bold text-primary">
           Katarni Chura, Basmati Poha
         </h3>
         <p className="text-body-lg text-on-surface-variant leading-relaxed">
@@ -35,7 +35,7 @@ export default function PantryBanner() {
             )}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 rounded-full bg-secondary px-6 py-3 text-title-sm font-semibold text-on-secondary shadow-premium-sm transition-all duration-300 hover:bg-botanical-forest hover:shadow-premium-hover active:scale-95"
+            className="flex items-center gap-2 rounded-[6px] bg-secondary px-6 py-3 text-title-sm font-semibold text-on-secondary shadow-xs transition-all duration-200 hover:bg-primary active:scale-95"
           >
             <Icon name="inventory_2" className="text-[18px]" />
             Inquire Pantry Staples

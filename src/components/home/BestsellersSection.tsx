@@ -5,28 +5,28 @@ import type { CatalogProduct } from "@/types/catalog";
 
 export default function BestsellersSection({ products }: { products: CatalogProduct[] }) {
   return (
-    <section id="bestsellers" className="w-full scroll-mt-header bg-gradient-to-b from-surface via-surface-container-low to-surface py-16 md:py-20 border-b border-surface-container">
+    <section id="bestsellers" className="w-full scroll-mt-header bg-surface py-14 md:py-18 border-b border-outline-variant">
       <div className="container-page">
         <WindowReveal type="section">
-          <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <span className="mb-2 inline-block rounded-full bg-golden-sand/80 border border-amber-900/10 px-3.5 py-1 text-label-xs font-bold uppercase tracking-widest text-primary shadow-xs">
+              <span className="mb-1 inline-block font-hand text-[26px] font-bold leading-none text-roasted-terracotta">
                 Traditional Bihar Food Products Online
               </span>
-              <h2 className="font-display text-headline-lg-mobile font-bold text-on-surface md:text-headline-lg">
+              <h2 className="font-display text-headline-lg-mobile font-semibold text-primary md:text-headline-lg">
                 Authentic Bihar Staples & Snacks.{" "}
-                <span className="italic text-primary">Rooted in Heritage.</span>
+                <span className="italic text-roasted-terracotta">Rooted in Heritage.</span>
               </h2>
               <p className="mt-2 max-w-2xl text-body-md text-on-surface-variant">
                 Shop slow-roasted Gaya Tilkut, organic Mithila Makhana, wood-fired Chana Sattu, and fragrant Katarni Chura — pure, chemical-free delicacies from Bihar shipped to Bangalore, Patna, and nationwide.
               </p>
             </div>
-            <span className="self-start rounded-full bg-golden-sand/90 border border-amber-900/10 px-4 py-1.5 text-label-sm font-bold text-primary shadow-xs md:self-auto whitespace-nowrap">
+            <span className="self-start rounded-[5px] bg-pure-parchment border border-outline-variant px-3.5 py-1.5 text-label-sm font-semibold text-primary md:self-auto whitespace-nowrap">
               Fresh Batches Ready to Ship
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {products.map((product) => (
               <CatalogProductCard key={product.slug} product={product} />
             ))}

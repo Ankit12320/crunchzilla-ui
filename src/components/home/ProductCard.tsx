@@ -37,8 +37,8 @@ export default function ProductCard({ product }: { product: Product }) {
   };
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl bg-pure-parchment border border-amber-900/10 shadow-premium-sm transition-all duration-300 hover:shadow-premium-hover hover:-translate-y-1.5">
-      <div className="relative h-72 overflow-hidden bg-surface-container-high">
+    <article className="group flex flex-col overflow-hidden rounded-[10px] bg-pure-parchment border border-outline-variant transition-all duration-300 hover:border-roasted-terracotta hover:shadow-[0_12px_28px_-14px_rgba(31,46,74,0.28)]">
+      <div className="relative h-64 overflow-hidden bg-surface-container">
         <Image
           src={IMAGES.products[product.image]}
           alt={product.imageAlt}
@@ -48,23 +48,23 @@ export default function ProductCard({ product }: { product: Product }) {
         />
         <span
           className={cn(
-            "absolute top-4 left-4 rounded-full px-3 py-1 text-label-sm uppercase shadow-sm",
+            "absolute top-3 left-3 -rotate-3 rounded-[3px] px-2.5 py-0.5 text-[11px] font-bold shadow-xs",
             BADGE_STYLES[product.badge.tone]
           )}
         >
           {product.badge.label}
         </span>
-        <span className="absolute top-4 right-4 flex items-center gap-1 rounded-full bg-pure-parchment/90 px-2.5 py-1 text-label-sm text-on-surface shadow-sm backdrop-blur-sm">
-          <Icon name="star" filled className="text-[15px] text-warm-amber" />
+        <span className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-label-xs text-secondary shadow-xs">
+          <Icon name="star" filled className="text-[14px] text-warm-amber" />
           <span className="font-bold">{product.rating.toFixed(1)}</span> ({product.reviewCount})
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col justify-between space-y-4 p-6">
+      <div className="flex flex-1 flex-col justify-between space-y-4 p-5">
         <div>
-          <div className="mb-1 flex items-baseline justify-between">
-            <h3 className="font-display text-headline-sm font-bold text-primary">{product.name}</h3>
-            <span className="font-display text-headline-sm font-bold text-on-surface">
+          <div className="mb-1 flex items-baseline justify-between gap-2">
+            <h3 className="font-display text-title-lg font-bold text-primary">{product.name}</h3>
+            <span className="font-mono text-[18px] font-bold text-[#111]">
               ₹{activePrice}
             </span>
           </div>
@@ -88,10 +88,10 @@ export default function ProductCard({ product }: { product: Product }) {
                     aria-checked={selected}
                     onClick={() => setVariantId(v.id)}
                     className={cn(
-                      "flex min-h-[42px] sm:min-h-[38px] items-center justify-center rounded-full px-3.5 py-2 text-xs transition-colors active:scale-95",
+                      "flex min-h-[38px] items-center justify-center rounded-[6px] border px-3 py-1.5 text-xs transition-colors active:scale-95",
                       selected
-                        ? "bg-primary font-semibold text-on-primary"
-                        : "bg-surface-container text-on-surface hover:bg-surface-container-high"
+                        ? "border-primary bg-primary font-semibold text-pure-parchment"
+                        : "border-outline-variant bg-pure-parchment text-primary hover:border-roasted-terracotta"
                     )}
                   >
                     {v.label} {v.price ? `(₹${v.price})` : ""}
@@ -101,18 +101,18 @@ export default function ProductCard({ product }: { product: Product }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 sm:gap-2.5 pt-2">
+          <div className="grid grid-cols-2 gap-2 pt-2">
             <button
               type="button"
               onClick={handleAddToCart}
               className={cn(
-                "flex h-11 w-full items-center justify-center gap-1.5 rounded-full px-2 sm:px-3 text-label-sm font-bold text-pure-parchment shadow-sm transition-all active:scale-[0.98] whitespace-nowrap",
+                "flex h-10 w-full items-center justify-center gap-1.5 rounded-[6px] px-2 sm:px-3 text-label-sm font-bold transition-all active:scale-[0.98] whitespace-nowrap",
                 isInCart
-                  ? "bg-botanical-forest hover:bg-secondary"
-                  : "bg-roasted-terracotta hover:bg-primary"
+                  ? "border-[1.5px] border-secondary bg-secondary text-pure-parchment"
+                  : "border-[1.5px] border-primary bg-pure-parchment text-primary hover:bg-primary hover:text-pure-parchment"
               )}
             >
-              <Icon name={isInCart ? "check" : "shopping_bag"} className="text-[18px] shrink-0" />
+              <Icon name={isInCart ? "check" : "shopping_bag"} className="text-[17px] shrink-0" />
               <span>{isInCart ? "In Cart" : "Add to Cart"}</span>
             </button>
             <a
@@ -124,7 +124,7 @@ export default function ProductCard({ product }: { product: Product }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Order ${product.name} on WhatsApp`}
-              className="flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-whatsapp-emerald px-2 sm:px-3 text-label-sm font-bold text-pure-parchment shadow-sm transition-all hover:bg-secondary active:scale-[0.98] whitespace-nowrap"
+              className="flex h-10 w-full items-center justify-center gap-1.5 rounded-[6px] bg-roasted-terracotta px-2 sm:px-3 text-label-sm font-bold text-pure-parchment transition-all hover:bg-tertiary active:scale-[0.98] whitespace-nowrap"
             >
               <Icon name="chat" className="text-[18px] shrink-0" />
               <span className="hidden sm:inline">Order on WhatsApp</span>

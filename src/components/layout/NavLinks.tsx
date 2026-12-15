@@ -24,13 +24,19 @@ export default function NavLinks({ className, onNavigate }: NavLinksProps) {
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative whitespace-nowrap rounded-full px-2.5 py-1.5 text-label-md xl:px-3 2xl:px-3.5 2xl:text-label-lg font-semibold transition-all duration-200 active:scale-95",
+              "relative whitespace-nowrap rounded-full px-3.5 py-1.5 text-body-sm font-medium transition-all duration-200",
               active
-                ? "bg-primary text-pure-parchment shadow-xs"
-                : "text-on-surface-variant hover:text-primary hover:bg-surface-container"
+                ? "bg-pure-parchment border border-roasted-terracotta/20 text-roasted-terracotta font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_3px_10px_rgba(42,33,24,0.1)]"
+                : "text-outline hover:text-on-surface"
             )}
           >
             {label}
+            {active && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-[3px] left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-warm-amber"
+              />
+            )}
           </Link>
         );
       })}

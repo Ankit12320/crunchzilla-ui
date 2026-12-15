@@ -1,30 +1,32 @@
 import Icon from "@/components/common/Icon";
 import SectionHeading from "@/components/common/SectionHeading";
-import { BRAND_PILLARS, TONE_SOFT_BG, TONE_TEXT } from "@/constants/home";
+import { BRAND_PILLARS } from "@/constants/home";
 import { SITE } from "@/constants/site";
 
 export default function PillarsSection() {
   return (
-    <section className="w-full bg-surface py-16">
+    <section className="w-full bg-surface border-y border-outline-variant py-14 sm:py-16">
       <div className="container-page">
         <SectionHeading
           eyebrow="Our Quality Commitment"
-          title={`Why Thousands Trust ${SITE.name}`}
+          title={`Why Choose ${SITE.name}`}
           description="Pure farm roots, honest kitchen craft, and no shortcuts."
         />
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {BRAND_PILLARS.map(({ icon, title, description, iconTone, titleTone }) => (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+          {BRAND_PILLARS.map(({ icon, title, description }) => (
             <div
               key={title}
-              className="flex flex-col rounded-2xl bg-pure-parchment/90 border border-amber-900/10 p-6 shadow-premium-sm transition-all duration-300 hover:shadow-premium-hover hover:-translate-y-1.5"
+              className="group relative flex flex-col overflow-hidden rounded-[14px] bg-pure-parchment border border-outline-variant px-5 pt-6 pb-5 shadow-[0_1px_2px_rgba(31,46,74,0.05)] transition-all duration-200 hover:-translate-y-1 hover:border-roasted-terracotta hover:shadow-[0_16px_30px_-18px_rgba(31,46,74,0.4)] before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-warm-amber"
             >
-              <div
-                className={`mb-4 flex h-14 w-14 items-center justify-center rounded-2xl ${TONE_SOFT_BG[iconTone]} shadow-xs`}
-              >
-                <Icon name={icon} className="text-[28px]" />
+              <div className="mb-3 flex items-center gap-3.5">
+                <span className="inline-flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full bg-surface border border-outline-variant text-roasted-terracotta transition-colors duration-200 group-hover:border-transparent group-hover:bg-roasted-terracotta group-hover:text-pure-parchment">
+                  <Icon name={icon} className="text-[24px]" />
+                </span>
+                <h3 className="font-display text-[21px] font-bold leading-snug text-primary">
+                  {title}
+                </h3>
               </div>
-              <h3 className={`mb-2 text-title-md font-bold ${TONE_TEXT[titleTone]}`}>{title}</h3>
-              <p className="text-body-md text-on-surface-variant leading-relaxed">{description}</p>
+              <p className="text-[14px] text-on-surface-variant leading-relaxed">{description}</p>
             </div>
           ))}
         </div>

@@ -4,26 +4,50 @@ import { SITE } from "@/constants/site";
 
 export default function TrustRibbon() {
   return (
-    <div className="bg-gradient-to-r from-golden-sand via-[#fdf6e2] to-golden-sand border-y border-amber-900/10 shadow-xs px-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] py-2.5">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 text-label-sm uppercase tracking-wider text-secondary">
-        <div className="flex items-center gap-2 whitespace-nowrap">
-          <Icon name="verified" className="text-[16px] text-spiced-tangerine shrink-0" />
-          <span>FSSAI Lic No. {SITE.fssaiLicense}</span>
+    <section
+      aria-label="Storefront guarantees"
+      className="w-full bg-pure-parchment border-y border-outline-variant px-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))]"
+    >
+      <div className="container-page grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-outline-variant">
+        <div className="flex items-center gap-3 py-3.5 px-2 sm:px-4">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface border border-outline-variant text-roasted-terracotta">
+            <Icon name="verified" className="text-[18px]" />
+          </span>
+          <div className="min-w-0">
+            <strong className="block text-[12.5px] font-bold text-on-surface leading-tight">
+              FSSAI Certified
+            </strong>
+            <span className="block text-[11px] text-on-surface-variant truncate">
+              Lic No. {SITE.fssaiLicense}
+            </span>
+          </div>
         </div>
-        <div className="hidden items-center gap-6 sm:flex">
-          {TRUST_ITEMS.map(({ icon, label }) => (
-            <span key={label} className="flex items-center gap-1.5 whitespace-nowrap">
-              <Icon name={icon} className="text-[15px] text-primary shrink-0" />
+
+        {TRUST_ITEMS.map(({ icon, label }) => (
+          <div key={label} className="flex items-center gap-3 py-3.5 px-2 sm:px-4">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface border border-outline-variant text-roasted-terracotta">
+              <Icon name={icon} className="text-[18px]" />
+            </span>
+            <span className="text-[12.5px] font-bold text-on-surface leading-tight">
               {label}
             </span>
-          ))}
-        </div>
-        <div className="flex items-center gap-1 text-primary whitespace-nowrap">
-          <Icon name="star" filled className="text-[16px] shrink-0" />
-          <span className="font-bold">{SITE.rating}</span>
-          <span className="lowercase opacity-80">({SITE.happyHouseholds} happy households)</span>
+          </div>
+        ))}
+
+        <div className="col-span-2 sm:col-span-1 flex items-center gap-3 py-3.5 px-2 sm:px-4">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface border border-outline-variant text-warm-amber">
+            <Icon name="star" filled className="text-[18px]" />
+          </span>
+          <div className="min-w-0">
+            <strong className="block text-[12.5px] font-bold text-on-surface leading-tight">
+              {SITE.rating} Customer Rating
+            </strong>
+            <span className="block text-[11px] text-on-surface-variant truncate">
+              {SITE.happyHouseholds} happy households
+            </span>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

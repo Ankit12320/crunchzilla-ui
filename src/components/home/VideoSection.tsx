@@ -25,7 +25,7 @@ export default function VideoSection() {
     <section
       id="video-story"
       aria-label="Crunchzilla Video Story and Origin Stall"
-      className="relative w-full bg-gradient-to-b from-surface via-surface-container-low to-surface py-14 sm:py-16 md:py-20 border-t border-surface-container"
+      className="relative w-full bg-surface py-14 sm:py-16 md:py-20 border-t border-outline-variant"
     >
       <div className="container-page">
         {/* Section Heading */}
@@ -41,7 +41,7 @@ export default function VideoSection() {
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
             {/* Left Column: Video Player & Brand Details (7 cols on lg) */}
             <div className="flex flex-col space-y-6 lg:col-span-7">
-              <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-charcoal-bark shadow-premium-lg border border-amber-900/10 aspect-[816/464] w-full">
+              <div className="relative overflow-hidden rounded-[12px] bg-primary shadow-md border border-outline-variant aspect-[816/464] w-full">
                 <video
                   ref={videoRef}
                   src="/videos/crunchzilla-story.mp4"
@@ -94,7 +94,7 @@ export default function VideoSection() {
               <div className="flex flex-col sm:flex-row items-center gap-3.5 pt-1">
                 <Link
                   href="/shop"
-                  className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-label-md font-semibold text-pure-parchment shadow-md transition-all duration-200 hover:bg-roasted-terracotta hover:shadow-lg active:scale-98 whitespace-nowrap"
+                  className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2 rounded-[6px] bg-primary px-6 py-2.5 text-label-md font-semibold text-pure-parchment shadow-xs transition-all duration-200 hover:bg-roasted-terracotta active:scale-95 whitespace-nowrap"
                 >
                   <Icon name="storefront" className="text-[18px]" />
                   Explore All Products
@@ -103,7 +103,7 @@ export default function VideoSection() {
                   href={whatsappLink("Hi Crunchzilla team! I just saw your video story and stall photos, and would like to order fresh traditional delicacies.")}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2 rounded-xl bg-whatsapp-emerald px-6 py-2.5 text-label-md font-semibold text-pure-parchment shadow-md transition-all duration-200 hover:bg-emerald-700 hover:shadow-lg active:scale-98 whitespace-nowrap"
+                  className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2 rounded-[6px] bg-roasted-terracotta px-6 py-2.5 text-label-md font-semibold text-pure-parchment shadow-xs transition-all duration-200 hover:bg-tertiary active:scale-95 whitespace-nowrap"
                 >
                   <Icon name="chat" className="text-[18px]" />
                   Order on WhatsApp ({SITE.phoneDisplay})
@@ -113,7 +113,7 @@ export default function VideoSection() {
 
             {/* Right Column: Full Actual Formatted Stall Photo (5 cols on lg) */}
             <div className="flex flex-col items-center justify-center lg:col-span-5">
-              <div className="w-full max-w-sm sm:max-w-md lg:max-w-none overflow-hidden rounded-2xl sm:rounded-3xl shadow-premium-lg border border-amber-900/10 bg-surface-container-high transition-transform duration-300 hover:scale-[1.01]">
+              <div className="w-full max-w-sm sm:max-w-md lg:max-w-none overflow-hidden rounded-[12px] shadow-md border border-outline-variant bg-pure-parchment transition-transform duration-300 hover:scale-[1.01]">
                 <Image
                   src={IMAGES.brand.stall}
                   alt="Crunchzilla stall showing freshly packed Makhana bags, founder, and official exhibition banners"

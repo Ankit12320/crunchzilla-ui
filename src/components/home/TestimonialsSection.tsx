@@ -32,34 +32,30 @@ export default function TestimonialsSection({
   return (
     <section
       aria-label="Customer Testimonials & Verified Proof"
-      className="w-full bg-surface-container-low py-16 md:py-24 border-t border-surface-container"
+      className="w-full bg-surface py-14 md:py-20 border-t border-outline-variant"
     >
-      <div className="container-page space-y-12 sm:space-y-16">
+      <div className="container-page space-y-12 sm:space-y-14">
         <SectionHeading
           eyebrow="Real love from homes across India"
-          eyebrowClassName="text-primary"
+          eyebrowClassName="text-roasted-terracotta"
           title="Here’s What Our Customers Say"
           description="Authentic reviews straight from customers who miss the authentic taste and crunch of their hometown."
         />
 
-        {/* Featured Verified Customer Proof Window: Gugul Dash */}
+        {/* Featured Verified Customer Proof Card: Gugul Dash */}
         <WindowReveal type="section">
-          <div className="overflow-hidden rounded-3xl bg-pure-parchment border border-amber-900/15 shadow-2xl transition-all duration-500 hover:shadow-premium-hover">
-            {/* Window Header Title Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-container bg-surface-container-low/80 px-4 sm:px-6 py-3">
+          <div className="overflow-hidden rounded-[14px] bg-pure-parchment border border-outline-variant shadow-[0_6px_20px_-10px_rgba(31,46,74,0.2)]">
+            {/* Header Strip */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant bg-surface/60 px-4 sm:px-6 py-3">
               <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1.5" aria-hidden="true">
-                  <span className="h-2.5 w-2.5 rounded-full bg-roasted-terracotta/70" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-warm-amber/70" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-botanical-forest/70" />
-                </div>
-                <span className="ml-1 text-label-xs font-bold uppercase tracking-wider text-primary">
+                <Icon name="verified" className="text-[16px] text-secondary" />
+                <span className="text-label-xs font-bold uppercase tracking-wider text-primary">
                   Verified Customer Proof • Gugul Dash
                 </span>
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full bg-whatsapp-emerald/10 border border-whatsapp-emerald/20 px-3 py-1 text-label-xs font-bold text-whatsapp-emerald">
+                <span className="inline-flex items-center gap-1 rounded bg-cardamom-light border border-[#dce8d2] px-2.5 py-1 text-label-xs font-bold text-secondary">
                   <Icon name="verified" className="text-[14px]" />
                   <span>Delivered within 1 Hour</span>
                 </span>
@@ -188,7 +184,7 @@ export default function TestimonialsSection({
           {otherTestimonials.map(({ id, name, purchase, rating, quote }) => (
             <figure
               key={id}
-              className="group relative flex flex-col justify-between space-y-4 rounded-2xl bg-pure-parchment p-6 border border-amber-900/10 shadow-premium-sm transition-all duration-300 hover:shadow-premium-hover hover:-translate-y-1.5"
+              className="group relative flex flex-col justify-between space-y-4 rounded-[12px] bg-pure-parchment p-6 border border-outline-variant shadow-[0_1px_2px_rgba(31,46,74,0.05)] transition-all duration-200 hover:-translate-y-1 hover:border-roasted-terracotta"
             >
               <div className="absolute top-4 right-4 text-warm-amber/15 font-display text-5xl leading-none select-none pointer-events-none">
                 “

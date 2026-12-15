@@ -211,25 +211,20 @@ export default function ExploreMakhanaSection() {
               <article
                 key={grade.id}
                 style={{ animationDelay: `${idx * 160}ms` }}
-                className="group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-pure-parchment border border-amber-900/15 shadow-premium-sm transition-all duration-500 hover:shadow-premium-hover hover:-translate-y-2 animate-window-card"
+                className="group relative flex flex-col justify-between overflow-hidden rounded-[10px] bg-pure-parchment border border-outline-variant transition-all duration-300 hover:border-roasted-terracotta hover:shadow-[0_12px_28px_-14px_rgba(31,46,74,0.28)] animate-window-card"
               >
-                {/* Subtle Window Header Strip */}
-                <div className="flex items-center justify-between border-b border-surface-container bg-surface-container-low/70 px-3.5 py-1.5 text-[11px] text-on-surface-variant">
-                  <div className="flex items-center gap-1.5" aria-hidden="true">
-                    <span className="h-2 w-2 rounded-full bg-roasted-terracotta/60" />
-                    <span className="h-2 w-2 rounded-full bg-warm-amber/60" />
-                    <span className="h-2 w-2 rounded-full bg-botanical-forest/60" />
-                    <span className="ml-1 font-semibold uppercase tracking-wider text-[10px] text-primary/70">
-                      Window {idx + 1} • {grade.gradeBadge}
-                    </span>
-                  </div>
+                {/* Clean Heritage Grade Strip */}
+                <div className="flex items-center justify-between border-b border-outline-variant/70 bg-pure-parchment px-3.5 py-1.5 text-[11px] text-on-surface-variant">
+                  <span className="font-semibold uppercase tracking-wider text-[10px] text-primary">
+                    {grade.gradeBadge}
+                  </span>
                   <span className="text-[10px] uppercase font-bold text-roasted-terracotta">
                     GI Mithila
                   </span>
                 </div>
 
                 {/* Visual Image Stage */}
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-container-low">
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-container">
                   <Link
                     href={`/shop/${grade.slug}`}
                     aria-label={`View ${grade.title} details`}
@@ -313,20 +308,20 @@ export default function ExploreMakhanaSection() {
                   <div className="space-y-3 pt-3 border-t border-surface-container">
                     {/* Price display with MRP and discount */}
                     <div className="flex items-baseline justify-between">
-                      <div className="flex items-baseline gap-2">
-                        <span className="font-display text-headline-sm font-bold text-primary">
+                      <div className="flex items-baseline gap-2 font-mono">
+                        <span className="text-[20px] font-bold text-[#111]">
                           ₹{activeVariant.price}
                         </span>
                         {activeVariant.mrp > activeVariant.price && (
-                          <span className="text-body-sm text-on-surface-variant line-through">
+                          <span className="text-body-sm text-outline line-through">
                             ₹{activeVariant.mrp}
                           </span>
                         )}
                       </div>
 
                       {savings > 0 && (
-                        <span className="rounded-full bg-botanical-forest/10 border border-botanical-forest/20 px-2 py-0.5 text-label-xs font-bold text-botanical-forest">
-                          Save ₹{savings} ({savingsPercent}% OFF)
+                        <span className="rounded-full bg-[#16a34a] px-2 py-0.5 text-[10px] font-bold text-white">
+                          {savingsPercent}% OFF
                         </span>
                       )}
                     </div>
@@ -347,10 +342,10 @@ export default function ExploreMakhanaSection() {
                               aria-checked={isSelected}
                               onClick={() => handleVariantChange(grade.id, v.id)}
                               className={cn(
-                                "flex min-h-[38px] items-center justify-center rounded-full px-3 py-1.5 text-label-xs transition-all active:scale-95",
+                                "flex min-h-[34px] items-center justify-center rounded-[6px] border px-3 py-1 text-label-xs transition-all active:scale-95",
                                 isSelected
-                                  ? "bg-primary font-bold text-pure-parchment shadow-xs"
-                                  : "bg-surface-container text-on-surface hover:bg-surface-container-high"
+                                  ? "border-primary bg-primary font-bold text-pure-parchment"
+                                  : "border-outline-variant bg-pure-parchment text-primary hover:border-roasted-terracotta"
                               )}
                             >
                               {v.label} • ₹{v.price}
@@ -366,10 +361,10 @@ export default function ExploreMakhanaSection() {
                         type="button"
                         onClick={handleCardAddToCart}
                         className={cn(
-                          "flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-label-sm font-bold transition-all duration-200 active:scale-95",
+                          "flex min-h-[40px] items-center justify-center gap-1.5 rounded-[6px] px-4 py-2 text-label-sm font-bold transition-all duration-200 active:scale-95",
                           isInCart
-                            ? "bg-botanical-forest text-pure-parchment shadow-xs"
-                            : "bg-roasted-terracotta text-pure-parchment shadow-premium-sm hover:bg-primary hover:shadow-premium-hover"
+                            ? "border-[1.5px] border-secondary bg-secondary text-pure-parchment"
+                            : "border-[1.5px] border-primary bg-pure-parchment text-primary hover:bg-primary hover:text-pure-parchment"
                         )}
                         aria-label={`Add ${grade.title} ${activeVariant.label} to cart`}
                       >
@@ -381,7 +376,7 @@ export default function ExploreMakhanaSection() {
                         href={whatsappLink(whatsappOrderText)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-whatsapp-emerald px-4 py-2.5 text-label-sm font-bold text-pure-parchment shadow-premium-sm transition-all duration-200 hover:bg-secondary hover:shadow-premium-hover active:scale-95"
+                        className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-[6px] bg-roasted-terracotta px-4 py-2 text-label-sm font-bold text-pure-parchment transition-all duration-200 hover:bg-tertiary active:scale-95"
                         aria-label={`Order ${grade.title} directly via WhatsApp`}
                       >
                         <Icon name="chat" className="text-[17px]" />

@@ -71,24 +71,27 @@ export default function SeoFaqSection() {
   return (
     <section
       aria-label="Frequently Asked Questions - Tilkut, Sattu, Makhana, and Katarni Chura Near You"
-      className="w-full bg-surface-container-low py-16 md:py-24 border-t border-surface-container"
+      className="w-full bg-surface py-14 md:py-20 border-t border-outline-variant"
     >
       <div className="container-page">
         <WindowReveal type="section">
-          <div className="mx-auto max-w-4xl">
+          <div className="mx-auto max-w-3xl">
             {/* Section Header */}
-            <div className="text-center space-y-3 mb-10 sm:mb-12">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-golden-sand/90 border border-amber-900/10 px-4 py-1.5 text-label-xs font-bold uppercase tracking-wider text-primary shadow-xs">
-                <Icon name="help" className="text-[15px]" />
-                Frequently Asked Questions & Local Delivery
+            <div className="text-center space-y-2 mb-10">
+              <span className="inline-block font-hand text-[28px] sm:text-[32px] font-bold leading-none text-roasted-terracotta">
+                Frequently Asked Questions &amp; Local Delivery
               </span>
 
-              <h2 className="font-display text-headline-lg-mobile sm:text-headline-lg font-bold tracking-tight text-primary">
+              <h2 className="font-display text-headline-lg-mobile sm:text-headline-lg font-semibold tracking-tight text-primary">
                 Tilkut, Sattu, Makhana & Katarni Chura{" "}
-                <span className="italic text-secondary">Near You</span>
+                <span className="italic text-roasted-terracotta">Near You</span>
               </h2>
+              <span
+                aria-hidden="true"
+                className="mx-auto mt-3 block h-[3px] w-14 rounded-sm bg-warm-amber"
+              />
 
-              <p className="text-body-md text-on-surface-variant max-w-2xl mx-auto">
+              <p className="text-body-md text-on-surface-variant max-w-2xl mx-auto pt-2">
                 Everything you need to know about ordering authentic Bihar heritage delicacies,
                 same-day dispatch, and 1-hour fast delivery in Bangalore and across India.
               </p>
@@ -101,7 +104,7 @@ export default function SeoFaqSection() {
                 return (
                   <div
                     key={item.id}
-                    className="overflow-hidden rounded-2xl bg-pure-parchment border border-amber-900/10 shadow-premium-sm transition-all duration-300 hover:border-amber-900/20"
+                    className="overflow-hidden rounded-[8px] bg-pure-parchment border border-outline-variant transition-colors hover:border-roasted-terracotta"
                   >
                     <button
                       type="button"

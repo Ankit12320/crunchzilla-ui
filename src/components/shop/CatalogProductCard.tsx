@@ -58,22 +58,17 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
 
   return (
     <>
-      <article className="group relative flex flex-col overflow-hidden rounded-2xl bg-pure-parchment border border-amber-900/15 shadow-premium-sm transition-all duration-500 hover:shadow-premium-hover hover:-translate-y-2 animate-window-card">
-        {/* Subtle Window Header Strip */}
-        <div className="flex items-center justify-between border-b border-surface-container bg-surface-container-low/70 px-3.5 py-1.5 text-[11px] text-on-surface-variant">
-          <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="h-2 w-2 rounded-full bg-roasted-terracotta/60" />
-            <span className="h-2 w-2 rounded-full bg-warm-amber/60" />
-            <span className="h-2 w-2 rounded-full bg-botanical-forest/60" />
-            <span className="ml-1 font-semibold uppercase tracking-wider text-[10px] text-primary/70">
-              {product.category}
-            </span>
-          </div>
+      <article className="group relative flex flex-col overflow-hidden rounded-[10px] bg-pure-parchment border border-outline-variant transition-all duration-300 hover:border-roasted-terracotta hover:shadow-[0_12px_28px_-14px_rgba(31,46,74,0.28)] animate-window-card">
+        {/* Clean Heritage Category + Quick View Strip */}
+        <div className="flex items-center justify-between border-b border-outline-variant/70 bg-pure-parchment px-3.5 py-1.5 text-[11px] text-on-surface-variant">
+          <span className="font-semibold uppercase tracking-wider text-[10px] text-primary">
+            {product.category}
+          </span>
 
           <button
             type="button"
             onClick={() => setIsQuickViewOpen(true)}
-            className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-medium hover:bg-surface-container hover:text-primary transition-colors text-[10px] uppercase tracking-wider text-primary"
+            className="inline-flex items-center gap-1 rounded px-2 py-0.5 font-semibold hover:bg-surface hover:text-roasted-terracotta transition-colors text-[10px] uppercase tracking-wider text-primary"
           >
             <Icon name="visibility" className="text-[12px]" />
             <span>Quick View</span>
@@ -81,7 +76,7 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
         </div>
 
         {/* Image stage */}
-        <div className="relative aspect-[4/3] overflow-hidden bg-surface-container-low">
+        <div className="relative aspect-[4/3] overflow-hidden bg-surface-container">
           <Link
             href={`/shop/${product.slug}`}
             aria-label={`View ${product.name} details and options`}
@@ -102,26 +97,26 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
             <button
               type="button"
               onClick={() => setIsQuickViewOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-pure-parchment/95 border border-amber-900/15 px-4 py-2 text-label-xs font-bold text-primary shadow-premium-md backdrop-blur-md transition-all hover:bg-primary hover:text-pure-parchment active:scale-95"
+              className="inline-flex items-center gap-1.5 rounded-[6px] bg-pure-parchment/95 border border-outline-variant px-3.5 py-2 text-label-xs font-bold text-primary shadow-md transition-all hover:bg-primary hover:text-pure-parchment active:scale-95"
             >
               <Icon name="visibility" className="text-[16px]" />
-              <span>Quick Window Preview</span>
+              <span>Quick Preview</span>
             </button>
           </div>
 
-          <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5 pointer-events-none">
+          <div className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1.5 pointer-events-none">
             <span
               className={cn(
-                "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-label-sm shadow-sm",
+                "inline-flex items-center gap-1 -rotate-3 rounded-[3px] px-2 py-0.5 text-[11px] font-bold shadow-xs",
                 PRIMARY_BADGE_STYLES[product.primaryBadge.tone]
               )}
             >
-              <Icon name={product.primaryBadge.icon} className="text-[13px]" />
+              <Icon name={product.primaryBadge.icon} className="text-[12px]" />
               {product.primaryBadge.label}
             </span>
             <span
               className={cn(
-                "inline-flex items-center rounded-full px-2.5 py-0.5 text-label-sm",
+                "inline-flex items-center rounded-[3px] px-2 py-0.5 font-hand text-[13px] font-bold shadow-xs",
                 SECONDARY_BADGE_STYLES[product.secondaryBadge.tone]
               )}
             >
@@ -129,48 +124,57 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
             </span>
           </div>
 
-          <button
-            type="button"
-            aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
-            aria-pressed={wishlisted}
-            onClick={handleToggleWishlist}
-            className={cn(
-              "absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-pure-parchment/90 shadow-sm backdrop-blur-sm transition-colors hover:text-primary z-10",
-              wishlisted ? "text-roasted-terracotta" : "text-on-surface-variant"
-            )}
-          >
-            <Icon name="favorite" filled={wishlisted} className="text-[18px]" />
-          </button>
+          <div className="absolute top-2.5 right-2.5 flex flex-col items-center gap-1.5 z-10">
+            <button
+              type="button"
+              aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
+              aria-pressed={wishlisted}
+              onClick={handleToggleWishlist}
+              className={cn(
+                "flex h-7 w-7 items-center justify-center rounded-full bg-white/95 shadow-xs transition-colors hover:text-roasted-terracotta",
+                wishlisted ? "text-roasted-terracotta" : "text-outline"
+              )}
+            >
+              <Icon name="favorite" filled={wishlisted} className="text-[16px]" />
+            </button>
+            <span
+              title="100% Vegetarian"
+              className="relative flex h-3.5 w-3.5 items-center justify-center rounded-[3px] border-[1.5px] border-secondary bg-white"
+              aria-hidden="true"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-secondary" />
+            </span>
+          </div>
 
-          <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between rounded-lg bg-surface/90 px-3 py-1.5 backdrop-blur-sm">
-            <span className="text-label-sm uppercase text-roasted-terracotta">
+          <div className="absolute right-2.5 bottom-2.5 left-2.5 flex items-center justify-between rounded bg-pure-parchment/95 border border-outline-variant/60 px-2.5 py-1">
+            <span className="text-[10.5px] font-bold uppercase text-roasted-terracotta">
               {product.highlight.left}
             </span>
-            <span className="text-label-sm font-bold text-secondary">{product.highlight.right}</span>
+            <span className="text-[10.5px] font-bold text-secondary">{product.highlight.right}</span>
           </div>
         </div>
 
         {/* Content */}
-        <div className="flex grow flex-col justify-between gap-4 p-5">
+        <div className="flex grow flex-col justify-between gap-3 p-4">
           <div>
             <div className="mb-1 flex items-center justify-between gap-2">
-              <span className="text-label-sm uppercase tracking-wider text-secondary">
+              <span className="inline-flex items-center gap-1 rounded-[4px] bg-cardamom-light border border-[#dce8d2] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-secondary">
                 {product.eyebrow}
               </span>
               <div className="flex items-center gap-1 text-warm-amber">
-                <Icon name="star" filled className="text-[15px]" />
-                <span className="text-label-sm font-bold text-on-surface">
+                <Icon name="star" filled className="text-[14px]" />
+                <span className="text-label-xs font-bold text-secondary">
                   {product.rating.toFixed(1)}
                 </span>
-                <span className="text-label-sm text-on-surface-variant">({product.reviewCount})</span>
+                <span className="text-label-xs text-outline">({product.reviewCount})</span>
               </div>
             </div>
-            <h2 className="font-display text-headline-sm font-bold text-on-surface transition-colors group-hover:text-primary">
+            <h2 className="font-display text-title-lg font-bold text-on-surface transition-colors group-hover:text-primary leading-snug">
               <Link href={`/shop/${product.slug}`} className="hover:underline">
                 {product.name}
               </Link>
             </h2>
-            <p className="mt-1.5 line-clamp-2 text-body-sm text-on-surface-variant">
+            <p className="mt-1 line-clamp-2 text-body-sm text-on-surface-variant">
               {product.description}
             </p>
           </div>
@@ -202,10 +206,10 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
                       : { role: "radio", "aria-checked": selected })}
                     onClick={() => toggleVariant(v.id)}
                     className={cn(
-                      "flex min-h-[42px] sm:min-h-[38px] items-center justify-center gap-1 rounded-full px-3.5 py-2 text-label-sm transition-all active:scale-95 whitespace-nowrap",
+                      "flex min-h-[38px] sm:min-h-[34px] items-center justify-center gap-1 rounded-[6px] border px-3 py-1.5 text-label-sm transition-all active:scale-95 whitespace-nowrap",
                       selected
-                        ? "bg-roasted-terracotta text-pure-parchment shadow-xs font-semibold"
-                        : "bg-surface-container text-on-surface-variant hover:bg-surface-variant"
+                        ? "border-primary bg-primary text-pure-parchment font-semibold"
+                        : "border-outline-variant bg-pure-parchment text-primary hover:border-roasted-terracotta"
                     )}
                   >
                     {isMultiSelect && selected && (
@@ -221,36 +225,36 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
           </div>
 
           {/* Action area */}
-          <div className="-mx-5 -mb-5 space-y-3 rounded-b-2xl bg-surface-container-low/80 border-t border-amber-900/5 p-5">
+          <div className="-mx-4 -mb-4 space-y-2.5 border-t border-outline-variant/70 bg-surface/60 p-4">
             <div className="flex items-baseline justify-between">
               <span className="text-label-sm font-medium text-on-surface-variant">
                 {isMultiSelect && selectedVariants.length > 1
                   ? `Total (${selectedVariants.length} boxes)`
                   : "Price"}
               </span>
-              <div className="flex items-baseline gap-2">
+              <div className="flex items-baseline gap-2 font-mono">
                 {!isMultiSelect && variant.mrp && (
-                  <span className="text-label-sm text-on-surface-variant line-through">
+                  <span className="text-label-sm text-outline line-through">
                     ₹{variant.mrp}
                   </span>
                 )}
-                <span className="text-title-lg font-bold leading-none text-primary">
+                <span className="text-[18px] font-bold leading-none text-[#111]">
                   ₹{isMultiSelect ? totalPrice : variant.price}
                 </span>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={handleAddToCart}
                 className={cn(
-                  "flex h-11 w-full items-center justify-center gap-1.5 rounded-full px-2 sm:px-3 text-label-sm font-bold text-pure-parchment shadow-sm transition-all active:scale-[0.98] whitespace-nowrap",
+                  "flex h-10 w-full items-center justify-center gap-1.5 rounded-[6px] px-2 sm:px-3 text-label-sm font-bold transition-all active:scale-[0.98] whitespace-nowrap",
                   isInCart
-                    ? "bg-botanical-forest hover:bg-secondary"
-                    : "bg-roasted-terracotta hover:bg-primary shadow-premium-sm"
+                    ? "border-[1.5px] border-secondary bg-secondary text-pure-parchment"
+                    : "border-[1.5px] border-primary bg-pure-parchment text-primary hover:bg-primary hover:text-pure-parchment"
                 )}
               >
-                <Icon name={isInCart ? "check" : "shopping_bag"} className="text-[18px] shrink-0" />
+                <Icon name={isInCart ? "check" : "shopping_bag"} className="text-[17px] shrink-0" />
                 <span>{isInCart ? "In Cart" : "Add to Cart"}</span>
               </button>
               <a
@@ -259,9 +263,9 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
                 rel="noopener noreferrer"
                 aria-label={`Order ${product.name} on WhatsApp`}
                 title="Order on WhatsApp"
-                className="flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-whatsapp-emerald px-2 sm:px-3 text-label-sm font-bold text-pure-parchment shadow-sm transition-all hover:bg-secondary active:scale-[0.98] whitespace-nowrap"
+                className="flex h-10 w-full items-center justify-center gap-1.5 rounded-[6px] bg-roasted-terracotta px-2 sm:px-3 text-label-sm font-bold text-pure-parchment transition-all hover:bg-tertiary active:scale-[0.98] whitespace-nowrap"
               >
-                <Icon name="chat" className="text-[18px] shrink-0" />
+                <Icon name="chat" className="text-[17px] shrink-0" />
                 <span className="hidden sm:inline">Order on WhatsApp</span>
                 <span className="sm:hidden">WhatsApp</span>
               </a>

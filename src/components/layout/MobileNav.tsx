@@ -20,9 +20,9 @@ export default function MobileNav() {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         aria-label="Open menu"
-        className="flex h-11 w-11 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-high active:scale-95 lg:hidden"
+        className="flex h-9 w-9 items-center justify-center rounded-[11px] border border-outline-variant bg-surface text-primary transition-colors hover:bg-pure-parchment hover:border-roasted-terracotta hover:text-roasted-terracotta active:scale-95 lg:hidden"
       >
-        <Icon name="menu" className="text-[24px]" />
+        <Icon name="menu" className="text-[20px]" />
       </SheetTrigger>
       <SheetContent side="right" className="flex flex-col justify-between bg-surface p-6 pt-[max(1.5rem,env(safe-area-inset-top,0px))] pr-[max(1.5rem,env(safe-area-inset-right,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] overflow-y-auto">
         <div className="space-y-6">

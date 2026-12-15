@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { Caveat, Cormorant_Garamond, IBM_Plex_Mono, Work_Sans } from "next/font/google";
 import CartDrawer from "@/components/cart/CartDrawer";
 import Toaster from "@/components/common/Toaster";
 import WhatsAppFab from "@/components/common/WhatsAppFab";
@@ -14,18 +14,32 @@ import {
 } from "@/lib/seo-schemas";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
+const workSans = Work_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-jakarta",
+  variable: "--font-work-sans",
   display: "swap",
 });
 
-const playfair = Playfair_Display({
+const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
   weight: ["500", "600", "700"],
   style: ["normal", "italic"],
-  variable: "--font-playfair",
+  variable: "--font-cormorant",
+  display: "swap",
+});
+
+const caveat = Caveat({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-caveat",
+  display: "swap",
+});
+
+const ibmMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-ibm-mono",
   display: "swap",
 });
 
@@ -101,7 +115,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#903f00",
+  themeColor: "#1f2e4a",
 };
 
 export default function RootLayout({
@@ -116,7 +130,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${jakarta.variable} ${playfair.variable}`}
+      className={`${workSans.variable} ${cormorant.variable} ${caveat.variable} ${ibmMono.variable}`}
     >
       <head>
         <JsonLd data={orgSchema} />
