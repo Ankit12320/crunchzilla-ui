@@ -89,20 +89,20 @@ async function syncUniqueVisitOnce(
 
     const snapshot = useVisitorStore.getState();
     const alreadySyncedToday =
-      snapshot.syncedV3User && snapshot.syncedV3Date === today;
+      snapshot.syncedV4User && snapshot.syncedV4Date === today;
 
     // Returning user on the same day: read-only GET only (never POST or recount)
     if (alreadySyncedToday) {
       return fetchLatestUniqueCount();
     }
 
-    const isNewUser = !snapshot.syncedV3User;
-    const isNewUserToday = snapshot.syncedV3Date !== today;
+    const isNewUser = !snapshot.syncedV4User;
+    const isNewUserToday = snapshot.syncedV4Date !== today;
     const validWeekKeys = new Set(getLast7DayKeys());
-    const syncedV3Dates = snapshot.syncedV3Dates || [];
+    const syncedV4Dates = snapshot.syncedV4Dates || [];
     const isNewUserThisWeek =
-      !syncedV3Dates.some((d) => validWeekKeys.has(d)) &&
-      !(snapshot.syncedV3Date && validWeekKeys.has(snapshot.syncedV3Date));
+      !syncedV4Dates.some((d) => validWeekKeys.has(d)) &&
+      !(snapshot.syncedV4Date && validWeekKeys.has(snapshot.syncedV4Date));
 
     const label = formatRouteLabel(pathname);
     const deviceLabel = detectDeviceLabel();
@@ -138,7 +138,7 @@ async function syncUniqueVisitOnce(
       if (data && data.configured === true) {
         useVisitorStore
           .getState()
-          .markV3Synced(
+          .markV4Synced(
             today,
             typeof data.weeklyUsers === "number" ? data.weeklyUsers : undefined
           );

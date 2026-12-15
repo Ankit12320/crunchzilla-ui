@@ -31,6 +31,9 @@ interface VisitorState {
   syncedV3User: boolean;
   syncedV3Date: string;
   syncedV3Dates: string[];
+  syncedV4User: boolean;
+  syncedV4Date: string;
+  syncedV4Dates: string[];
   lastKnownWeeklyUsers: number | null;
   pages: Record<string, DailyPageVisit>;
   devices: Record<string, UniqueDeviceRecord>;
@@ -45,6 +48,7 @@ interface VisitorState {
   markGlobalSynced: (dateKey: string) => void;
   markV2Synced: (dateKey: string) => void;
   markV3Synced: (dateKey: string, weeklyUsers?: number) => void;
+  markV4Synced: (dateKey: string, weeklyUsers?: number) => void;
   setLastKnownWeeklyUsers: (count: number) => void;
 }
 
@@ -137,6 +141,9 @@ export const useVisitorStore = create<VisitorState>()(
       syncedV3User: false,
       syncedV3Date: "",
       syncedV3Dates: [],
+      syncedV4User: false,
+      syncedV4Date: "",
+      syncedV4Dates: [],
       lastKnownWeeklyUsers: null,
       pages: {},
       devices: {},
@@ -263,6 +270,30 @@ export const useVisitorStore = create<VisitorState>()(
             : {}),
         });
       },
+      markV4Synced: (dateKey, weeklyUsers) => {
+        const validSet = new Set(getLast7DayKeys());
+        const existing = get().syncedV4Dates || [];
+        const merged = Array.from(new Set([...existing, dateKey])).filter((d) =>
+          validSet.has(d)
+        );
+        set({
+          hasSyncedGlobalUser: true,
+          syncedDate: dateKey,
+          syncedDates: merged,
+          syncedV2User: true,
+          syncedV2Date: dateKey,
+          syncedV2Dates: merged,
+          syncedV3User: true,
+          syncedV3Date: dateKey,
+          syncedV3Dates: merged,
+          syncedV4User: true,
+          syncedV4Date: dateKey,
+          syncedV4Dates: merged,
+          ...(typeof weeklyUsers === "number" && weeklyUsers > 0
+            ? { lastKnownWeeklyUsers: weeklyUsers }
+            : {}),
+        });
+      },
       setLastKnownWeeklyUsers: (count) => {
         if (typeof count === "number" && count >= 0) {
           set({ lastKnownWeeklyUsers: count });
@@ -284,6 +315,9 @@ export const useVisitorStore = create<VisitorState>()(
         syncedV3User: state.syncedV3User,
         syncedV3Date: state.syncedV3Date,
         syncedV3Dates: state.syncedV3Dates,
+        syncedV4User: state.syncedV4User,
+        syncedV4Date: state.syncedV4Date,
+        syncedV4Dates: state.syncedV4Dates,
         lastKnownWeeklyUsers: state.lastKnownWeeklyUsers,
         pages: state.pages,
         devices: state.devices,

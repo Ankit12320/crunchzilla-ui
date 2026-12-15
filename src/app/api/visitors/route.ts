@@ -3,15 +3,15 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-const ALL_USERS_KEY_V3 = "crunchzilla:visitors:v3:all_users";
-const CLOUD_COUNTER_BASE = "https://abacus.jasoncameron.dev";
-const PROD_NAMESPACE = "crunchzilla-in";
-const PREVIEW_NAMESPACE = "crunchzilla-preview";
+const ALL_USERS_KEY_V4 = "crunchzilla:visitors:v4:all_users";
+const CLOUD_COUNTER_BASE = "https://countapi.mileshilliard.com/api/v1";
+const PROD_NAMESPACE = "crunchzilla_in";
+const PREVIEW_NAMESPACE = "crunchzilla_preview";
 const SEVEN_DAYS_TTL = 60 * 60 * 24 * 7;
 
-const COOKIE_VID = "cz_vid_v3";
-const COOKIE_VDAY = "cz_vday_v3";
-const COOKIE_VWEEK = "cz_vweek_v3";
+const COOKIE_VID = "cz_vid_v4";
+const COOKIE_VDAY = "cz_vday_v4";
+const COOKIE_VWEEK = "cz_vweek_v4";
 
 function getCloudNamespace(request: NextRequest): string {
   const host = (
@@ -65,16 +65,16 @@ function formatDayShortLabel(dateKey: string, todayKey: string): string {
   }
 }
 
-function getDailyUsersSetKeyV3(date: string): string {
-  return `crunchzilla:visitors:v3:daily_users:${date}`;
+function getDailyUsersSetKeyV4(date: string): string {
+  return `crunchzilla:visitors:v4:daily_users:${date}`;
 }
 
 function getPagesHashKey(date: string): string {
-  return `crunchzilla:visitors:v3:pages:${date}`;
+  return `crunchzilla:visitors:v4:pages:${date}`;
 }
 
 function getDailyDeviceMetaHashKey(date: string): string {
-  return `crunchzilla:visitors:v3:device_meta:${date}`;
+  return `crunchzilla:visitors:v4:device_meta:${date}`;
 }
 
 function getRedisConfig() {
@@ -379,11 +379,12 @@ async function callCloudCounter(
   action: "get" | "hit",
   key: string
 ): Promise<number | null> {
+  const safeKey = `${namespace}_${key}`.replace(/[^a-zA-Z0-9_]/g, "_");
   try {
-    const res = await fetch(`${CLOUD_COUNTER_BASE}/${action}/${namespace}/${key}`, {
+    const res = await fetch(`${CLOUD_COUNTER_BASE}/${action}/${safeKey}`, {
       method: "GET",
       cache: "no-store",
-      signal: AbortSignal.timeout(6000),
+      signal: AbortSignal.timeout(7500),
     });
     if (!res.ok) return res.status === 404 ? 0 : null;
     const data = (await res.json()) as { value?: unknown };
@@ -403,10 +404,18 @@ async function fetchPast6DaysUniqueStats(
   if (missingKeys.length > 0) {
     const fetched = await Promise.all(
       missingKeys.map(async (d) => {
-        const [dailyUsers, weeklyNewUsers] = await Promise.all([
-          callCloudCounter(namespace, "get", `v3-daily-users-${d}`),
-          callCloudCounter(namespace, "get", `v3-weekly-users-${d}`),
-        ]);
+        const dailyUsers = await callCloudCounter(
+          namespace,
+          "get",
+          `v4_daily_${d}`
+        );
+        if (dailyUsers === 0) {
+          return { date: d, dailyUsers: 0, weeklyNewUsers: 0 };
+        }
+        const weeklyNewUsers =
+          dailyUsers !== null
+            ? await callCloudCounter(namespace, "get", `v4_weekly_${d}`)
+            : null;
         return {
           date: d,
           dailyUsers,
@@ -442,9 +451,9 @@ async function readCloudStats(namespace: string, currentLocation: string) {
 
   const [cloudTotalUsers, cloudDailyUsers, cloudTodayWeeklyUsers, pastStats] =
     await Promise.all([
-      callCloudCounter(namespace, "get", "v3-unique-users-total"),
-      callCloudCounter(namespace, "get", `v3-daily-users-${today}`),
-      callCloudCounter(namespace, "get", `v3-weekly-users-${today}`),
+      callCloudCounter(namespace, "get", "v4_total"),
+      callCloudCounter(namespace, "get", `v4_daily_${today}`),
+      callCloudCounter(namespace, "get", `v4_weekly_${today}`),
       fetchPast6DaysUniqueStats(namespace, store, past6Keys),
     ]);
 
@@ -535,13 +544,13 @@ export async function GET(request: NextRequest) {
   try {
     const last7Keys = getLast7DateKeys();
     const today = last7Keys[0];
-    const pipelineCmds: (string | number)[][] = [["SCARD", ALL_USERS_KEY_V3]];
+    const pipelineCmds: (string | number)[][] = [["SCARD", ALL_USERS_KEY_V4]];
     for (const d of last7Keys) {
-      pipelineCmds.push(["SCARD", getDailyUsersSetKeyV3(d)]);
+      pipelineCmds.push(["SCARD", getDailyUsersSetKeyV4(d)]);
       pipelineCmds.push(["HGETALL", getPagesHashKey(d)]);
       pipelineCmds.push(["HGETALL", getDailyDeviceMetaHashKey(d)]);
     }
-    pipelineCmds.push(["SUNION", ...last7Keys.map((d) => getDailyUsersSetKeyV3(d))]);
+    pipelineCmds.push(["SUNION", ...last7Keys.map((d) => getDailyUsersSetKeyV4(d))]);
 
     const results = await runRedisPipeline(config, pipelineCmds);
     const totalUniqueUsers = Number(results[0]?.result ?? 0) || 0;
@@ -733,17 +742,17 @@ export async function POST(request: NextRequest) {
       callCloudCounter(
         namespace,
         shouldCountAllTime ? "hit" : "get",
-        "v3-unique-users-total"
+        "v4_total"
       ),
       callCloudCounter(
         namespace,
         shouldCountDaily ? "hit" : "get",
-        `v3-daily-users-${today}`
+        `v4_daily_${today}`
       ),
       callCloudCounter(
         namespace,
         shouldCountWeekly ? "hit" : "get",
-        `v3-weekly-users-${today}`
+        `v4_weekly_${today}`
       ),
       fetchPast6DaysUniqueStats(namespace, store, past6Keys),
     ]);
@@ -799,7 +808,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const pagesKey = getPagesHashKey(today);
-    const dailyUsersKey = getDailyUsersSetKeyV3(today);
+    const dailyUsersKey = getDailyUsersSetKeyV4(today);
     const deviceMetaKey = getDailyDeviceMetaHashKey(today);
     const redisUniqueKey = networkKey || visitorId;
 
@@ -826,7 +835,7 @@ export async function POST(request: NextRequest) {
     });
 
     await runRedisPipeline(config, [
-      ["SADD", ALL_USERS_KEY_V3, redisUniqueKey],
+      ["SADD", ALL_USERS_KEY_V4, redisUniqueKey],
       ["SADD", dailyUsersKey, redisUniqueKey],
       ["EXPIRE", dailyUsersKey, SEVEN_DAYS_TTL],
       ["HINCRBY", pagesKey, path, 1],
@@ -835,13 +844,13 @@ export async function POST(request: NextRequest) {
       ["EXPIRE", deviceMetaKey, SEVEN_DAYS_TTL],
     ]);
 
-    const readCmds: (string | number)[][] = [["SCARD", ALL_USERS_KEY_V3]];
+    const readCmds: (string | number)[][] = [["SCARD", ALL_USERS_KEY_V4]];
     for (const d of last7Keys) {
-      readCmds.push(["SCARD", getDailyUsersSetKeyV3(d)]);
+      readCmds.push(["SCARD", getDailyUsersSetKeyV4(d)]);
       readCmds.push(["HGETALL", getPagesHashKey(d)]);
       readCmds.push(["HGETALL", getDailyDeviceMetaHashKey(d)]);
     }
-    readCmds.push(["SUNION", ...last7Keys.map((d) => getDailyUsersSetKeyV3(d))]);
+    readCmds.push(["SUNION", ...last7Keys.map((d) => getDailyUsersSetKeyV4(d))]);
 
     const results = await runRedisPipeline(config, readCmds);
     const totalUniqueUsers = Number(results[0]?.result ?? 0) || 0;
