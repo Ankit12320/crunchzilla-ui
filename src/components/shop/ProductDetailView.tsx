@@ -152,6 +152,7 @@ const DEFAULT_PRODUCT_GALLERIES: Record<string, string[]> = {
     "/images/hero/makhana-chai.jpg",
   ],
   "flavoured-makhana": [
+    "/images/products/flavoured-makhana-jars.jpg",
     "/images/products/flavoured-makhana-bowls.jpg",
     "/images/products/flavoured-makhana-collection.jpg",
   ],
@@ -214,6 +215,7 @@ export default function ProductDetailView({
     if (slug === "flavoured-makhana") {
       const flavouredAlts = [
         fallback,
+        "Crunchzilla Flavoured Makhana 90g bowls in gourmet roasted flavours",
         "Crunchzilla Flavoured Makhana 90g boxes in Pudina, Cream & Onion, Tangy Cheese, Peri Peri, Chatkara, and Salt & Pepper with tasting bowls",
       ];
       return flavouredAlts[idx] ?? `${product.name} - View ${idx + 1}`;
