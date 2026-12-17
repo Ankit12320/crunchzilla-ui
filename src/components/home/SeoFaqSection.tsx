@@ -71,25 +71,27 @@ export default function SeoFaqSection() {
   return (
     <section
       aria-label="Frequently Asked Questions - Tilkut, Sattu, Makhana, and Katarni Chura Near You"
-      className="relative w-full overflow-hidden bg-surface py-16 md:py-22"
+      className="w-full bg-surface py-14 md:py-20 border-t border-outline-variant"
     >
-      <div aria-hidden="true" className="h-px w-full bg-aurora-line mb-12" />
       <div className="container-page">
         <WindowReveal type="section">
           <div className="mx-auto max-w-3xl">
             {/* Section Header */}
-            <div className="text-center space-y-3 mb-10">
-              <span className="glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-label-xs font-semibold uppercase tracking-[0.12em] text-primary shadow-xs">
-                <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-[#2457f5] to-[#22d3ee]" aria-hidden="true" />
+            <div className="text-center space-y-2 mb-10">
+              <span className="inline-block font-hand text-[28px] sm:text-[32px] font-bold leading-none text-roasted-terracotta">
                 Frequently Asked Questions &amp; Local Delivery
               </span>
 
-              <h2 className="font-display text-headline-lg-mobile sm:text-headline-lg font-extrabold tracking-tight text-on-surface">
-                Tilkut, Sattu, Makhana &amp; Katarni Chura{" "}
-                <span className="aurora-text">Near You</span>
+              <h2 className="font-display text-headline-lg-mobile sm:text-headline-lg font-semibold tracking-tight text-primary">
+                Tilkut, Sattu, Makhana & Katarni Chura{" "}
+                <span className="italic text-roasted-terracotta">Near You</span>
               </h2>
+              <span
+                aria-hidden="true"
+                className="mx-auto mt-3 block h-[3px] w-14 rounded-sm bg-warm-amber"
+              />
 
-              <p className="text-body-md text-on-surface-variant max-w-2xl mx-auto pt-1">
+              <p className="text-body-md text-on-surface-variant max-w-2xl mx-auto pt-2">
                 Everything you need to know about ordering authentic Bihar heritage delicacies,
                 same-day dispatch, and 1-hour fast delivery in Bangalore and across India.
               </p>
@@ -102,7 +104,7 @@ export default function SeoFaqSection() {
                 return (
                   <div
                     key={item.id}
-                    className="glass overflow-hidden rounded-2xl shadow-xs transition-all duration-300 hover:shadow-glass hover:border-primary/40"
+                    className="overflow-hidden rounded-[8px] bg-pure-parchment border border-outline-variant transition-colors hover:border-roasted-terracotta"
                   >
                     <button
                       type="button"

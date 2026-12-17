@@ -58,9 +58,9 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
 
   return (
     <>
-      <article className="group glass relative flex flex-col overflow-hidden rounded-3xl shadow-glass transition-all duration-500 hover:-translate-y-1.5 hover:shadow-glass-hover animate-window-card">
-        {/* Clean Aurora Category + Quick View Strip */}
-        <div className="flex items-center justify-between border-b border-outline-variant/50 bg-white/50 px-4 py-2 text-[11px] text-on-surface-variant">
+      <article className="group relative flex flex-col overflow-hidden rounded-[10px] bg-pure-parchment border border-outline-variant transition-all duration-300 hover:border-roasted-terracotta hover:shadow-[0_12px_28px_-14px_rgba(31,46,74,0.28)] animate-window-card">
+        {/* Clean Heritage Category + Quick View Strip */}
+        <div className="flex items-center justify-between border-b border-outline-variant/70 bg-pure-parchment px-3.5 py-1.5 text-[11px] text-on-surface-variant">
           <span className="font-semibold uppercase tracking-wider text-[10px] text-primary">
             {product.category}
           </span>
@@ -68,7 +68,7 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
           <button
             type="button"
             onClick={() => setIsQuickViewOpen(true)}
-            className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-0.5 font-semibold hover:bg-primary hover:text-white transition-colors text-[10px] uppercase tracking-wider text-primary"
+            className="inline-flex items-center gap-1 rounded px-2 py-0.5 font-semibold hover:bg-surface hover:text-roasted-terracotta transition-colors text-[10px] uppercase tracking-wider text-primary"
           >
             <Icon name="visibility" className="text-[12px]" />
             <span>Quick View</span>
@@ -97,17 +97,17 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
             <button
               type="button"
               onClick={() => setIsQuickViewOpen(true)}
-              className="glass-strong inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-label-xs font-bold text-primary shadow-glass transition-all hover:bg-primary hover:text-white active:scale-95"
+              className="inline-flex items-center gap-1.5 rounded-[6px] bg-pure-parchment/95 border border-outline-variant px-3.5 py-2 text-label-xs font-bold text-primary shadow-md transition-all hover:bg-primary hover:text-pure-parchment active:scale-95"
             >
               <Icon name="visibility" className="text-[16px]" />
               <span>Quick Preview</span>
             </button>
           </div>
 
-          <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5 pointer-events-none">
+          <div className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1.5 pointer-events-none">
             <span
               className={cn(
-                "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-xs",
+                "inline-flex items-center gap-1 -rotate-3 rounded-[3px] px-2 py-0.5 text-[11px] font-bold shadow-xs",
                 PRIMARY_BADGE_STYLES[product.primaryBadge.tone]
               )}
             >
@@ -116,7 +116,7 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
             </span>
             <span
               className={cn(
-                "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold shadow-xs",
+                "inline-flex items-center rounded-[3px] px-2 py-0.5 font-hand text-[13px] font-bold shadow-xs",
                 SECONDARY_BADGE_STYLES[product.secondaryBadge.tone]
               )}
             >
@@ -124,15 +124,15 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
             </span>
           </div>
 
-          <div className="absolute top-3 right-3 flex flex-col items-center gap-1.5 z-10">
+          <div className="absolute top-2.5 right-2.5 flex flex-col items-center gap-1.5 z-10">
             <button
               type="button"
               aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
               aria-pressed={wishlisted}
               onClick={handleToggleWishlist}
               className={cn(
-                "glass-strong flex h-8 w-8 items-center justify-center rounded-full shadow-xs transition-colors hover:text-primary",
-                wishlisted ? "text-primary" : "text-outline"
+                "flex h-7 w-7 items-center justify-center rounded-full bg-white/95 shadow-xs transition-colors hover:text-roasted-terracotta",
+                wishlisted ? "text-roasted-terracotta" : "text-outline"
               )}
             >
               <Icon name="favorite" filled={wishlisted} className="text-[16px]" />
@@ -146,8 +146,8 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
             </span>
           </div>
 
-          <div className="glass-strong absolute right-3 bottom-3 left-3 flex items-center justify-between rounded-xl px-3 py-1.5">
-            <span className="text-[10.5px] font-bold uppercase text-primary">
+          <div className="absolute right-2.5 bottom-2.5 left-2.5 flex items-center justify-between rounded bg-pure-parchment/95 border border-outline-variant/60 px-2.5 py-1">
+            <span className="text-[10.5px] font-bold uppercase text-roasted-terracotta">
               {product.highlight.left}
             </span>
             <span className="text-[10.5px] font-bold text-secondary">{product.highlight.right}</span>
@@ -155,15 +155,15 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
         </div>
 
         {/* Content */}
-        <div className="flex grow flex-col justify-between gap-3.5 p-5">
+        <div className="flex grow flex-col justify-between gap-3 p-4">
           <div>
-            <div className="mb-1.5 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#eef4ff] to-[#ede9fe] border border-outline-variant/60 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1 rounded-[4px] bg-cardamom-light border border-[#dce8d2] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-secondary">
                 {product.eyebrow}
               </span>
               <div className="flex items-center gap-1 text-warm-amber">
                 <Icon name="star" filled className="text-[14px]" />
-                <span className="text-label-xs font-bold text-on-surface">
+                <span className="text-label-xs font-bold text-secondary">
                   {product.rating.toFixed(1)}
                 </span>
                 <span className="text-label-xs text-outline">({product.reviewCount})</span>
@@ -206,10 +206,10 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
                       : { role: "radio", "aria-checked": selected })}
                     onClick={() => toggleVariant(v.id)}
                     className={cn(
-                      "flex min-h-[38px] sm:min-h-[34px] items-center justify-center gap-1 rounded-full border px-3 py-1.5 text-label-sm transition-all active:scale-95 whitespace-nowrap",
+                      "flex min-h-[38px] sm:min-h-[34px] items-center justify-center gap-1 rounded-[6px] border px-3 py-1.5 text-label-sm transition-all active:scale-95 whitespace-nowrap",
                       selected
-                        ? "border-transparent bg-gradient-to-r from-[#1a41cc] to-[#7c5cff] text-white font-semibold shadow-xs"
-                        : "border-outline-variant bg-white/80 text-on-surface hover:border-primary/40"
+                        ? "border-primary bg-primary text-pure-parchment font-semibold"
+                        : "border-outline-variant bg-pure-parchment text-primary hover:border-roasted-terracotta"
                     )}
                   >
                     {isMultiSelect && selected && (
@@ -225,7 +225,7 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
           </div>
 
           {/* Action area */}
-          <div className="-mx-5 -mb-5 space-y-3 border-t border-outline-variant/50 bg-white/60 p-5">
+          <div className="-mx-4 -mb-4 space-y-2.5 border-t border-outline-variant/70 bg-surface/60 p-4">
             <div className="flex items-baseline justify-between">
               <span className="text-label-sm font-medium text-on-surface-variant">
                 {isMultiSelect && selectedVariants.length > 1
@@ -238,7 +238,7 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
                     ₹{variant.mrp}
                   </span>
                 )}
-                <span className="text-[19px] font-bold leading-none text-on-surface">
+                <span className="text-[18px] font-bold leading-none text-[#111]">
                   ₹{isMultiSelect ? totalPrice : variant.price}
                 </span>
               </div>
@@ -248,10 +248,10 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
                 type="button"
                 onClick={handleAddToCart}
                 className={cn(
-                  "flex h-10 w-full items-center justify-center gap-1.5 rounded-full px-2 sm:px-3 text-label-sm font-bold transition-all active:scale-[0.98] whitespace-nowrap",
+                  "flex h-10 w-full items-center justify-center gap-1.5 rounded-[6px] px-2 sm:px-3 text-label-sm font-bold transition-all active:scale-[0.98] whitespace-nowrap",
                   isInCart
-                    ? "bg-secondary text-white shadow-xs"
-                    : "border border-primary/40 bg-white text-primary hover:bg-primary hover:text-white"
+                    ? "border-[1.5px] border-secondary bg-secondary text-pure-parchment"
+                    : "border-[1.5px] border-primary bg-pure-parchment text-primary hover:bg-primary hover:text-pure-parchment"
                 )}
               >
                 <Icon name={isInCart ? "check" : "shopping_bag"} className="text-[17px] shrink-0" />
@@ -263,7 +263,7 @@ export default function CatalogProductCard({ product }: { product: CatalogProduc
                 rel="noopener noreferrer"
                 aria-label={`Order ${product.name} on WhatsApp`}
                 title="Order on WhatsApp"
-                className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#1a41cc] via-[#2457f5] to-[#7c5cff] px-2 sm:px-3 text-label-sm font-bold text-white shadow-glow transition-all hover:shadow-glass-hover active:scale-[0.98] whitespace-nowrap"
+                className="flex h-10 w-full items-center justify-center gap-1.5 rounded-[6px] bg-roasted-terracotta px-2 sm:px-3 text-label-sm font-bold text-pure-parchment transition-all hover:bg-tertiary active:scale-[0.98] whitespace-nowrap"
               >
                 <Icon name="chat" className="text-[17px] shrink-0" />
                 <span className="hidden sm:inline">Order on WhatsApp</span>

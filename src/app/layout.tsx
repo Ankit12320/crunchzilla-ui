@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { IBM_Plex_Mono, Inter, Sora } from "next/font/google";
+import { Caveat, Cormorant_Garamond, IBM_Plex_Mono, Work_Sans } from "next/font/google";
 import CartDrawer from "@/components/cart/CartDrawer";
 import Toaster from "@/components/common/Toaster";
 import WhatsAppFab from "@/components/common/WhatsAppFab";
@@ -14,17 +14,25 @@ import {
 } from "@/lib/seo-schemas";
 import "./globals.css";
 
-const inter = Inter({
+const workSans = Work_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
+  variable: "--font-work-sans",
   display: "swap",
 });
 
-const sora = Sora({
+const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-sora",
+  weight: ["500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+
+const caveat = Caveat({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-caveat",
   display: "swap",
 });
 
@@ -107,7 +115,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#2457f5",
+  themeColor: "#1f2e4a",
 };
 
 export default function RootLayout({
@@ -122,7 +130,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${sora.variable} ${ibmMono.variable}`}
+      className={`${workSans.variable} ${cormorant.variable} ${caveat.variable} ${ibmMono.variable}`}
     >
       <head>
         <JsonLd data={orgSchema} />
