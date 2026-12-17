@@ -3,14 +3,15 @@ import FeedbackForm from "@/components/home/FeedbackForm";
 
 export default function FeedbackSection() {
   return (
-    <section className="w-full bg-surface py-14 border-t border-outline-variant">
+    <section className="relative w-full overflow-hidden bg-surface py-14">
+      <div aria-hidden="true" className="h-px w-full bg-aurora-line mb-10" />
       <div className="container-page max-w-4xl">
-        <div className="relative overflow-hidden rounded-[14px] bg-pure-parchment p-6 sm:p-10 shadow-[0_4px_16px_-8px_rgba(31,46,74,0.18)] border border-outline-variant before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-warm-amber md:p-12">
+        <div className="glass relative overflow-hidden rounded-3xl p-6 sm:p-10 shadow-glass md:p-12">
           <div className="relative z-10 max-w-xl">
-            <span className="mb-1 inline-block font-hand text-[26px] font-bold leading-none text-roasted-terracotta">
+            <span className="mb-3 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#eef4ff] to-[#ede9fe] border border-outline-variant/60 px-3 py-1 text-label-xs font-semibold uppercase tracking-wider text-primary">
               Community Input
             </span>
-            <h2 className="mb-2 font-display text-headline-md font-bold text-primary">
+            <h2 className="mb-2 font-display text-headline-md font-extrabold text-on-surface">
               Your feedback means a lot to us!
             </h2>
             <p className="mb-6 text-body-md text-on-surface-variant">

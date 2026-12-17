@@ -5,28 +5,27 @@ import { SITE } from "@/constants/site";
 
 export default function PillarsSection() {
   return (
-    <section className="w-full bg-surface border-y border-outline-variant py-14 sm:py-16">
-      <div className="container-page">
+    <section className="relative w-full overflow-hidden bg-surface py-16 sm:py-20">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-aurora-mesh opacity-40" />
+      <div className="container-page relative">
         <SectionHeading
           eyebrow="Our Quality Commitment"
           title={`Why Choose ${SITE.name}`}
           description="Pure farm roots, honest kitchen craft, and no shortcuts."
         />
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
           {BRAND_PILLARS.map(({ icon, title, description }) => (
             <div
               key={title}
-              className="group relative flex flex-col overflow-hidden rounded-[14px] bg-pure-parchment border border-outline-variant px-5 pt-6 pb-5 shadow-[0_1px_2px_rgba(31,46,74,0.05)] transition-all duration-200 hover:-translate-y-1 hover:border-roasted-terracotta hover:shadow-[0_16px_30px_-18px_rgba(31,46,74,0.4)] before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-warm-amber"
+              className="group relative flex flex-col overflow-hidden rounded-3xl glass p-7 shadow-glass transition-all duration-500 hover:-translate-y-1.5 hover:shadow-glass-hover"
             >
-              <div className="mb-3 flex items-center gap-3.5">
-                <span className="inline-flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full bg-surface border border-outline-variant text-roasted-terracotta transition-colors duration-200 group-hover:border-transparent group-hover:bg-roasted-terracotta group-hover:text-pure-parchment">
-                  <Icon name={icon} className="text-[24px]" />
-                </span>
-                <h3 className="font-display text-[21px] font-bold leading-snug text-primary">
-                  {title}
-                </h3>
-              </div>
-              <p className="text-[14px] text-on-surface-variant leading-relaxed">{description}</p>
+              <span className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2457f5] via-[#7c5cff] to-[#22d3ee] text-white shadow-glow ring-1 ring-white/40 transition-transform duration-300 group-hover:scale-110">
+                <Icon name={icon} className="text-[24px]" />
+              </span>
+              <h3 className="font-display text-title-lg font-bold leading-snug text-on-surface mb-2">
+                {title}
+              </h3>
+              <p className="text-body-sm text-on-surface-variant leading-relaxed">{description}</p>
             </div>
           ))}
         </div>

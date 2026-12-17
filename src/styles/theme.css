@@ -7,9 +7,9 @@
 
 @theme inline {
   /* ── Fonts (loaded via next/font in app/layout.tsx) ── */
-  --font-sans: var(--font-work-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-cormorant), ui-serif, Georgia, serif;
-  --font-hand: var(--font-caveat), cursive;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-ibm-mono), ui-monospace, SFMono-Regular, monospace;
 
   /* ── shadcn/ui bridge ── */
@@ -38,61 +38,64 @@
   --radius-xl: calc(var(--radius) * 1.5);
   --radius-2xl: calc(var(--radius) * 2);
 
-  /* ── Bihari Heritage surfaces (Kagzi Cream & Crisp Paper Ivory) ── */
-  --color-surface: #f6f0e1;
-  --color-surface-dim: #e4d9c0;
-  --color-surface-bright: #fffdf8;
-  --color-surface-variant: #efe7d3;
-  --color-surface-container-lowest: #fffdf8;
-  --color-surface-container-low: #fffdf8;
-  --color-surface-container: #efe7d3;
-  --color-surface-container-high: #e4d9c0;
-  --color-surface-container-highest: #dcd0b4;
-  --color-on-surface: #2a2118;
-  --color-on-surface-variant: #7a6d58;
-  --color-inverse-surface: #1f2e4a;
-  --color-inverse-on-surface: #f6f0e1;
-  --color-outline: #8b7e6a;
-  --color-outline-variant: #e4d9c0;
+  /* ── Aurora Frosted-Glass Surfaces ── */
+  --color-surface: #fbfcff;
+  --color-surface-dim: #eceef2;
+  --color-surface-bright: #ffffff;
+  --color-surface-variant: #eef4ff;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f7f8fa;
+  --color-surface-container: #eef4ff;
+  --color-surface-container-high: #eceef2;
+  --color-surface-container-highest: #dde3ee;
+  --color-on-surface: #1a1d24;
+  --color-on-surface-variant: #545c6d;
+  --color-inverse-surface: #1a1d24;
+  --color-inverse-on-surface: #fbfcff;
+  --color-outline: #6a7386;
+  --color-outline-variant: #dce3f0;
 
-  /* ── Primary heritage accent (Deep Indigo) ── */
+  /* ── Primary Cobalt Brand Accent ── */
   --color-on-primary: #ffffff;
-  --color-primary-container: #b23a2e;
-  --color-on-primary-container: #fffdf8;
-  --color-primary-fixed: #e4d9c0;
-  --color-primary-fixed-dim: #d9a02e;
-  --color-on-primary-fixed: #1f2e4a;
+  --color-primary-container: #2457f5;
+  --color-on-primary-container: #eef4ff;
+  --color-primary-fixed: #eef4ff;
+  --color-primary-fixed-dim: #bfd5ff;
+  --color-on-primary-fixed: #1633a3;
 
-  /* ── Secondary accent (Neem Leaf Green) ── */
+  /* ── Secondary Fresh Green Accent ── */
   --color-on-secondary: #ffffff;
-  --color-secondary-container: #f1f6ec;
-  --color-on-secondary-container: #4c6b3f;
-  --color-secondary-fixed: #dce8d2;
-  --color-on-secondary-fixed: #1f3317;
+  --color-secondary-container: #f0fdf4;
+  --color-on-secondary-container: #15803d;
+  --color-secondary-fixed: #dcfce7;
+  --color-on-secondary-fixed: #14532d;
 
-  /* ── Tertiary accent (Sindoor Crimson) ── */
-  --color-tertiary: #8e2c22;
-  --color-tertiary-container: #b23a2e;
-  --color-on-tertiary-container: #fffdf8;
-  --color-tertiary-fixed: #f9e3df;
-  --color-on-tertiary-fixed: #5c1414;
+  /* ── Aurora Violet & Cyan Tertiary Accents ── */
+  --color-tertiary: #1633a3;
+  --color-tertiary-container: #7c5cff;
+  --color-on-tertiary-container: #ffffff;
+  --color-tertiary-fixed: #ede9fe;
+  --color-on-tertiary-fixed: #2e1065;
 
   /* ── Error ── */
-  --color-error: #b91c1c;
+  --color-error: #dc2626;
   --color-error-container: #fee2e2;
-  --color-on-error-container: #7f1d1d;
+  --color-on-error-container: #991b1b;
 
-  /* ── Brand palette ── */
-  --color-golden-sand: #f6f0e1;
-  --color-warm-cream: #f6f0e1;
-  --color-pure-parchment: #fffdf8;
-  --color-cardamom-light: #f1f6ec;
-  --color-roasted-terracotta: #b23a2e;
-  --color-warm-amber: #d9a02e;
-  --color-spiced-tangerine: #d9a02e;
-  --color-botanical-forest: #4c6b3f;
-  --color-charcoal-bark: #1f2e4a;
+  /* ── Mapped Brand Palette Tokens ── */
+  --color-golden-sand: #eef4ff;
+  --color-warm-cream: #fbfcff;
+  --color-pure-parchment: #ffffff;
+  --color-cardamom-light: #f0fdf4;
+  --color-roasted-terracotta: #2457f5;
+  --color-warm-amber: #7c5cff;
+  --color-spiced-tangerine: #22d3ee;
+  --color-botanical-forest: #15803d;
+  --color-charcoal-bark: #1a1d24;
   --color-whatsapp-emerald: #25d366;
+  --color-aurora-violet: #7c5cff;
+  --color-aurora-cyan: #22d3ee;
+  --color-aurora-pink: #f472b6;
 
   /* ── Type scale ── */
   --text-display: 3.5rem;
@@ -160,28 +163,37 @@
   --text-label-sm--font-weight: 700;
 }
 
-/* shadcn/ui semantic variables mapped onto the brand palette */
+/* shadcn/ui semantic variables mapped onto the Aurora Frosted-Glass palette */
 :root {
-  --background: #f6f0e1;
-  --foreground: #2a2118;
-  --card: #fffdf8;
-  --card-foreground: #2a2118;
-  --popover: #fffdf8;
-  --popover-foreground: #2a2118;
-  --primary: #1f2e4a;
+  --background: #fbfcff;
+  --foreground: #1a1d24;
+  --card: #ffffff;
+  --card-foreground: #1a1d24;
+  --popover: #ffffff;
+  --popover-foreground: #1a1d24;
+  --primary: #1a41cc;
   --primary-foreground: #ffffff;
-  --secondary: #4c6b3f;
+  --secondary: #16a34a;
   --secondary-foreground: #ffffff;
-  --muted: #efe7d3;
-  --muted-foreground: #7a6d58;
-  --accent: #f6f0e1;
-  --accent-foreground: #1f2e4a;
-  --destructive: #b91c1c;
-  --border: #e4d9c0;
-  --input: #e4d9c0;
-  --ring: #1f2e4a;
-  --radius: 0.5rem;
+  --muted: #eceef2;
+  --muted-foreground: #6a7386;
+  --accent: #eef4ff;
+  --accent-foreground: #1633a3;
+  --destructive: #dc2626;
+  --border: #dce3f0;
+  --input: #dce3f0;
+  --ring: #2457f5;
+  --radius: 1rem;
 
-  /* Sticky header = 72px desktop / 64px mobile */
-  --header-height: 4.5rem;
+  --aurora-1: 124 92 255;
+  --aurora-2: 36 87 245;
+  --aurora-3: 34 211 238;
+  --aurora-4: 244 114 182;
+  --glass-bg: hsla(0, 0%, 100%, 0.68);
+  --glass-bg-strong: hsla(0, 0%, 100%, 0.85);
+  --glass-border: hsla(0, 0%, 100%, 0.78);
+  --glass-blur: 16px;
+
+  /* Floating pill header height */
+  --header-height: 4.75rem;
 }

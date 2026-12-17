@@ -239,9 +239,9 @@ export default function VisitorButton() {
       <div
         tabIndex={0}
         aria-label={hoverSentence}
-        className="inline-flex h-9 sm:h-[38px] items-center gap-1.5 rounded-[11px] border border-outline-variant bg-surface px-2.5 text-label-xs sm:text-label-sm font-bold text-primary select-none cursor-default transition-all duration-200 hover:-translate-y-0.5 hover:bg-pure-parchment hover:border-roasted-terracotta hover:text-roasted-terracotta focus:outline-none"
+        className="inline-flex h-9 sm:h-10 items-center gap-1.5 rounded-full border border-outline-variant/70 bg-white/75 px-2.5 sm:px-3 text-label-xs sm:text-label-sm font-semibold text-on-surface select-none cursor-default transition-all duration-200 hover:border-primary/40 hover:bg-white hover:text-primary focus:outline-none"
       >
-        <Icon name="groups" className="text-[17px] text-roasted-terracotta shrink-0" />
+        <Icon name="groups" className="text-[17px] text-primary shrink-0" />
         <span className="tabular-nums min-w-[1ch] text-center">
           {displayCount === null ? "…" : displayCount.toLocaleString("en-IN")}
         </span>

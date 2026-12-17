@@ -18,8 +18,11 @@ export default function MakhanaHeroSection() {
   return (
     <section
       aria-label="Artisanal Mithila Makhana Hero"
-      className="relative w-full overflow-hidden bg-surface pt-8 pb-12 sm:pt-12 sm:pb-16 md:py-20 border-b border-outline-variant"
+      className="relative w-full overflow-hidden bg-surface pt-10 pb-14 sm:pt-14 sm:pb-18 md:py-22"
     >
+      <div aria-hidden="true" className="h-px w-full bg-aurora-line mb-10" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-aurora-mesh opacity-45" />
+
       {/* Elegant Rain of Makhana Visual Effect */}
       <MakhanaRain />
 
@@ -28,23 +31,18 @@ export default function MakhanaHeroSection() {
         <div className="mx-auto max-w-3xl text-center space-y-4">
           <div
             style={{ animationDelay: "100ms" }}
-            className="inline-flex items-center gap-2 font-hand text-[26px] sm:text-[32px] font-bold leading-none text-roasted-terracotta animate-window-card"
+            className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-label-sm font-semibold text-primary shadow-xs animate-window-card"
           >
-            <Icon name="spa" className="text-[20px] text-secondary" />
+            <Icon name="spa" className="text-[17px] text-secondary" />
             <span>Mithila Origin • 100% Hand-Harvested</span>
           </div>
 
           <h2
             style={{ animationDelay: "200ms" }}
-            className="font-display text-display-mobile sm:text-headline-lg md:text-display font-bold tracking-tight text-primary animate-window-card"
+            className="font-display text-display-mobile sm:text-headline-lg md:text-display font-extrabold tracking-tight text-on-surface animate-window-card"
           >
-            Artisanal Mithila Makhana
+            Artisanal <span className="aurora-text">Mithila Makhana</span>
           </h2>
-
-          <span
-            aria-hidden="true"
-            className="mx-auto block h-[3px] w-14 rounded-sm bg-warm-amber"
-          />
 
           <p
             style={{ animationDelay: "300ms" }}
@@ -62,7 +60,7 @@ export default function MakhanaHeroSection() {
             <button
               type="button"
               onClick={scrollToExplore}
-              className="inline-flex w-full sm:w-auto min-h-[46px] items-center justify-center gap-2 rounded-[6px] bg-roasted-terracotta px-7 py-3 text-title-sm font-semibold text-pure-parchment shadow-xs transition-all duration-200 hover:bg-tertiary active:scale-95"
+              className="inline-flex w-full sm:w-auto min-h-[46px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#1a41cc] via-[#2457f5] to-[#7c5cff] px-7 py-3 text-title-sm font-semibold text-white shadow-glow transition-all duration-300 hover:shadow-glass-hover active:scale-95"
             >
               <span>Explore Makhana Grades</span>
               <Icon name="arrow_downward" className="text-[18px]" />
@@ -74,22 +72,22 @@ export default function MakhanaHeroSection() {
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-full sm:w-auto min-h-[46px] items-center justify-center gap-2 rounded-[6px] bg-whatsapp-emerald px-6 py-3 text-title-sm font-semibold text-pure-parchment shadow-xs transition-all duration-200 hover:bg-secondary active:scale-95"
+              className="glass inline-flex w-full sm:w-auto min-h-[46px] items-center justify-center gap-2 rounded-full px-6 py-3 text-title-sm font-semibold text-on-surface shadow-xs transition-all duration-300 hover:bg-whatsapp-emerald hover:border-whatsapp-emerald hover:text-white active:scale-95"
             >
-              <Icon name="chat" className="text-[18px]" />
+              <Icon name="chat" className="text-[18px] text-whatsapp-emerald" />
               <span>Order on WhatsApp</span>
             </a>
           </div>
         </div>
 
-        {/* Large, Visually Prominent Makhana Hero Window Stage */}
+        {/* Large, Visually Prominent Makhana Hero Stage */}
         <div
           style={{ animationDelay: "500ms" }}
           className="mt-8 sm:mt-12 mx-auto max-w-5xl animate-window-reveal"
         >
-          <div className="group relative overflow-hidden rounded-[14px] bg-pure-parchment border border-outline-variant shadow-[0_8px_24px_-10px_rgba(31,46,74,0.2)] transition-all duration-500">
-            {/* Clean Heritage Caption Strip */}
-            <div className="flex items-center justify-between border-b border-outline-variant bg-surface/60 px-4 sm:px-6 py-2.5 text-label-xs text-on-surface-variant">
+          <div className="group glass relative overflow-hidden rounded-3xl shadow-glass transition-all duration-500 hover:shadow-glass-hover">
+            {/* Clean Caption Strip */}
+            <div className="flex items-center justify-between border-b border-outline-variant/50 bg-white/55 px-4 sm:px-6 py-2.5 text-label-xs text-on-surface-variant">
               <span className="font-semibold uppercase tracking-wider text-[11px] text-primary">
                 Mithila Origin • Darbhanga &amp; Madhubani
               </span>
@@ -99,8 +97,8 @@ export default function MakhanaHeroSection() {
               </span>
             </div>
 
-            <div className="p-2 sm:p-2.5 bg-pure-parchment">
-              <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden rounded-[10px] bg-surface-container">
+            <div className="p-2.5 sm:p-3">
+              <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden rounded-2xl bg-surface-container">
                 <Image
                   src={IMAGES.hero.makhanaHeroAi}
                   alt="Premium natural Makhana from Crunchzilla"
