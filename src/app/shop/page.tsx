@@ -11,9 +11,9 @@ import { getBreadcrumbSchema } from "@/lib/seo-schemas";
 import { SITE } from "@/constants/site";
 
 export const metadata: Metadata = {
-  title: "Buy Makhana, Sattu, Tilkut, Flavoured Makhana & Katarni Chura Near Me | Crunchzilla Shop",
+  title: "Shop Makhana, Sattu, Gaya Tilkut & Katarni Chura",
   description:
-    "Shop authentic Bihar food products near you: original Gaya Tilkut, pure roasted Chana Sattu, Mithila Makhana (6+ HP, 5+ HP, 4+ HP), 7-flavour Makhana 90g boxes & fragrant Katarni Chura. 1-hour fast delivery in Bangalore & express shipping pan-India.",
+    "Buy authentic Bihar food products online: original Gaya Tilkut, pure Chana Sattu, Mithila Makhana (6+ HP, 5+ HP, 4+ HP), 7-flavour Makhana 90g boxes & fragrant Katarni Chura with pan-India delivery.",
   alternates: {
     canonical: `${SITE.url}/shop`,
   },

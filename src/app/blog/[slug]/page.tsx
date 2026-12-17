@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const canonicalUrl = `${SITE.url}/blog/${blog.slug}`;
 
   return {
-    title: `${blog.title} | Crunchzilla Journal`,
+    title: blog.title,
     description: blog.metaDescription,
     keywords: blog.keywords,
     alternates: {

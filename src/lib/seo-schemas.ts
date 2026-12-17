@@ -20,6 +20,17 @@ export function getOrganizationSchema() {
     description: SITE.description,
     email: SITE.email,
     telephone: SITE.phoneDisplay,
+    areaServed: "IN",
+    foundingLocation: {
+      "@type": "Place",
+      name: "Bihar, India",
+    },
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Bengaluru",
+      addressRegion: "Karnataka",
+      addressCountry: "IN",
+    },
     contactPoint: {
       "@type": "ContactPoint",
       telephone: SITE.phoneDisplay,
@@ -296,6 +307,29 @@ export function getProductSchema(product: CatalogProduct) {
             "@type": "DefinedRegion",
             addressCountry: "IN",
           },
+          deliveryTime: {
+            "@type": "ShippingDeliveryTime",
+            handlingTime: {
+              "@type": "QuantitativeValue",
+              minValue: 0,
+              maxValue: 1,
+              unitCode: "DAY",
+            },
+            transitTime: {
+              "@type": "QuantitativeValue",
+              minValue: 1,
+              maxValue: 3,
+              unitCode: "DAY",
+            },
+          },
+        },
+        hasMerchantReturnPolicy: {
+          "@type": "MerchantReturnPolicy",
+          applicableCountry: "IN",
+          returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+          merchantReturnDays: 7,
+          returnMethod: "https://schema.org/ReturnByMail",
+          returnFees: "https://schema.org/FreeReturn",
         },
         seller: {
           "@type": "Organization",
@@ -349,14 +383,15 @@ export function getItemListSchema(products: CatalogProduct[]) {
     description: "Shop authentic Gaya Tilkut, 100% Pure Chana Sattu, Mithila Makhana, and Katarni Chura online.",
     itemListElement: products.map((product, index) => {
       const imageKey = product.image as keyof typeof IMAGES.catalog;
-      const imagePath = IMAGES.catalog[imageKey] || IMAGES.brand.logo;
+      const imagePath = product.images?.[0] || IMAGES.catalog[imageKey] || IMAGES.brand.logo;
+      const absoluteImg = imagePath.startsWith("http") ? imagePath : `${SITE.url}${imagePath}`;
       return {
         "@type": "ListItem",
         position: index + 1,
         url: `${SITE.url}/shop/${product.slug}`,
         name: product.name,
         description: product.description,
-        image: `${SITE.url}${imagePath}`,
+        image: absoluteImg,
       };
     }),
   };
@@ -399,6 +434,8 @@ export function getArticleSchema(blog: {
   image: string;
   publishedAt: string;
   updatedAt: string;
+  category?: string;
+  keywords?: string[];
   author: { name: string };
 }) {
   return {
@@ -406,6 +443,9 @@ export function getArticleSchema(blog: {
     "@type": "BlogPosting",
     headline: blog.title,
     description: blog.metaDescription,
+    inLanguage: "en-IN",
+    ...(blog.category ? { articleSection: blog.category } : {}),
+    ...(blog.keywords?.length ? { keywords: blog.keywords.join(", ") } : {}),
     image: blog.image.startsWith("http") ? blog.image : `${SITE.url}${blog.image}`,
     datePublished: blog.publishedAt,
     dateModified: blog.updatedAt,

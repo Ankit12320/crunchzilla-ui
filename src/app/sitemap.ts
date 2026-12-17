@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { IMAGES } from "@/constants/images";
 import { SITE } from "@/constants/site";
 import { fetchCatalog } from "@/lib/catalog";
 import { fetchBlogs } from "@/lib/blogs";
@@ -13,6 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: currentDate,
       changeFrequency: "daily",
       priority: 1.0,
+      images: [`${SITE.url}${IMAGES.hero.makhanaHeroAi}`, `${SITE.url}${IMAGES.brand.logo}`],
     },
     {
       url: `${SITE.url}/shop`,
@@ -52,19 +54,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "flavoured-makhana",
     ].includes(product.slug);
 
+    const imageKey = product.image as keyof typeof IMAGES.catalog;
+    const fallbackImg = IMAGES.catalog[imageKey] || IMAGES.brand.logo;
+    const productImages = (product.images && product.images.length > 0 ? product.images : [fallbackImg]).map(
+      (img) => (img.startsWith("http") ? img : `${SITE.url}${img}`)
+    );
+
     return {
       url: `${SITE.url}/shop/${product.slug}`,
       lastModified: currentDate,
       changeFrequency: "daily",
       priority: isPriorityProduct ? 0.95 : 0.85,
+      images: productImages,
     };
   });
 
   const blogRoutes: MetadataRoute.Sitemap = blogs.map((blog) => ({
     url: `${SITE.url}/blog/${blog.slug}`,
-    lastModified: currentDate,
+    lastModified: blog.updatedAt || currentDate,
     changeFrequency: "weekly",
     priority: 0.8,
+    images: [blog.image.startsWith("http") ? blog.image : `${SITE.url}${blog.image}`],
   }));
 
   return [...staticRoutes, ...productRoutes, ...blogRoutes];

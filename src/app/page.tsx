@@ -20,9 +20,11 @@ import { getItemListSchema, getHomepageFaqSchema } from "@/lib/seo-schemas";
 import { SITE } from "@/constants/site";
 
 export const metadata: Metadata = {
-  title: "Buy Makhana, Chana Sattu, Gaya Tilkut & Katarni Chura Near Me | Crunchzilla",
+  title: {
+    absolute: "Buy Makhana, Chana Sattu, Gaya Tilkut & Katarni Chura | Crunchzilla",
+  },
   description:
-    "Order authentic Gaya Tilkut, 100% Pure Chana Sattu, Mithila Makhana, Flavoured Makhana & Katarni Chura near you. 1-hour express delivery in Bangalore & fast pan-India shipping.",
+    "Order authentic Gaya Tilkut, 100% Pure Chana Sattu, Mithila Makhana, Flavoured Makhana & Katarni Chura online. 1-hour express delivery in Bangalore & fast pan-India shipping.",
   alternates: {
     canonical: SITE.url,
   },

@@ -10,7 +10,7 @@ import { fetchBlogs } from "@/lib/blogs";
 import { getBreadcrumbSchema } from "@/lib/seo-schemas";
 
 export const metadata: Metadata = {
-  title: "Makhana, Sattu & Tilkut Journal | Nutritional Guides, Recipes & Heritage - Crunchzilla",
+  title: "Makhana, Sattu & Tilkut Guides, Recipes & Nutrition",
   description:
     "Explore in-depth nutrition guides, authentic recipes, and healthy snacking tips on Mithila Makhana, Flavoured Makhana, Chana Sattu, Gaya Tilkut, and traditional Bihar superfoods.",
   keywords: [

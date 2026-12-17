@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import Icon from "@/components/common/Icon";
 import WindowReveal from "@/components/common/WindowReveal";
 import { cn } from "@/lib/utils";
@@ -178,6 +179,30 @@ export default function SeoFaqSection() {
                     {hub}
                   </span>
                 ))}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-2 border-t border-outline-variant/60 text-label-xs">
+                <span className="font-bold uppercase tracking-wider text-primary mr-1">
+                  Popular Searches:
+                </span>
+                <Link href="/shop/roasted-makhana" className="rounded-full bg-pure-parchment border border-outline-variant px-2.5 py-1 font-medium text-primary hover:border-roasted-terracotta transition-colors">
+                  Roasted Makhana 6+ HP
+                </Link>
+                <Link href="/shop/flavoured-makhana" className="rounded-full bg-pure-parchment border border-outline-variant px-2.5 py-1 font-medium text-primary hover:border-roasted-terracotta transition-colors">
+                  Flavoured Makhana (7 Flavours)
+                </Link>
+                <Link href="/shop/chana-sattu" className="rounded-full bg-pure-parchment border border-outline-variant px-2.5 py-1 font-medium text-primary hover:border-roasted-terracotta transition-colors">
+                  Pure Chana Sattu
+                </Link>
+                <Link href="/shop/gaya-tilkut" className="rounded-full bg-pure-parchment border border-outline-variant px-2.5 py-1 font-medium text-primary hover:border-roasted-terracotta transition-colors">
+                  Gaya Tilkut (Gud)
+                </Link>
+                <Link href="/shop/katarni-chura" className="rounded-full bg-pure-parchment border border-outline-variant px-2.5 py-1 font-medium text-primary hover:border-roasted-terracotta transition-colors">
+                  Katarni Chura
+                </Link>
+                <Link href="/blog/makhana-wholesale-bulk-buying-guide" className="rounded-full bg-pure-parchment border border-outline-variant px-2.5 py-1 font-medium text-primary hover:border-roasted-terracotta transition-colors">
+                  Makhana Wholesale Guide
+                </Link>
               </div>
             </div>
           </div>

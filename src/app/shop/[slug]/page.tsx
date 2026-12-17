@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -35,7 +36,7 @@ const SEO_PRODUCT_OVERRIDES: Record<
   }
 > = {
   "katarni-chura": {
-    title: "Buy Authentic Katarni Chura Online | Fragrant Bihar Chura Near Me - Crunchzilla",
+    title: "Buy Katarni Chura Online – Fragrant Bhagalpur Chura",
     description:
       "Buy authentic GI-tagged Katarni Chura from Bhagalpur, Bihar online. Renowned heirloom fragrance and feather-soft texture for Dahi-Chura and snacks. Express delivery nearby in Bangalore and all across India.",
     extraKeywords: [
@@ -69,7 +70,7 @@ const SEO_PRODUCT_OVERRIDES: Record<
     ],
   },
   "gaya-tilkut": {
-    title: "Buy Authentic Gaya Tilkut Online | Handmade Gud Tilkut Near Me - Crunchzilla",
+    title: "Buy Authentic Gaya Tilkut Online – Handmade Gud Tilkut",
     description:
       "Original hand-pounded Gaya Tilkut made with slow-roasted white sesame seeds and pure unrefined sugarcane gud. Melt-in-mouth traditional Bihar delicacy. Express delivery nearby in Bangalore and pan-India.",
     extraKeywords: [
@@ -101,7 +102,7 @@ const SEO_PRODUCT_OVERRIDES: Record<
     ],
   },
   "chana-sattu": {
-    title: "Buy Pure Roasted Chana Sattu Online | 100% Desi Sattu Near Me - Crunchzilla",
+    title: "Buy Pure Chana Sattu Powder Online – Wood-Fired Desi Sattu",
     description:
       "100% pure wood-fired roasted Bengal gram flour (Chana Sattu) with 24g protein per 100g. Pure stone-ground flour for cooling Sattu Sharbat, Litti Chokha & Parathas. Express delivery nearby in Bangalore & India.",
     extraKeywords: [
@@ -133,7 +134,7 @@ const SEO_PRODUCT_OVERRIDES: Record<
     ],
   },
   "roasted-makhana": {
-    title: "Buy Artisanal Super Premium Makhana 6+ HP Online | Jumbo Lotus Pops Near Me - Crunchzilla",
+    title: "Buy Roasted Makhana 6+ HP Online – Jumbo Mithila Fox Nuts",
     description:
       "Buy Artisanal Super Premium Makhana 6+ HP slow-roasted in micro-batches with zero palm oil. Fluffy, snow-white, 16g plant protein superfood. Express 1-hour delivery in Bangalore and shipping across India.",
     extraKeywords: [
@@ -166,7 +167,7 @@ const SEO_PRODUCT_OVERRIDES: Record<
     ],
   },
   "peri-peri-makhana": {
-    title: "Buy Artisanal Premium Makhana 5+ HP Online | Mithila Lotus Pops - Crunchzilla",
+    title: "Buy Roasted Makhana 5+ HP Online – Mithila Phool Makhana",
     description:
       "Buy Artisanal Premium Makhana 5+ HP (5-Suta, 17–19mm) online. Hand-graded Mithila fox nuts air-roasted in micro-batches with zero palm oil. Express delivery in Bangalore & pan-India.",
     extraKeywords: [
@@ -198,7 +199,7 @@ const SEO_PRODUCT_OVERRIDES: Record<
     ],
   },
   "mint-makhana": {
-    title: "Buy Artisanal Normal Makhana 4+ HP Online | Mithila Lotus Pops - Crunchzilla",
+    title: "Buy Makhana 4+ HP Online – Daily Roasted Phool Makhana",
     description:
       "Buy Artisanal Normal Makhana 4+ HP (4-Suta, 14–16mm) online. Authentic Mithila lotus pops air-roasted with zero palm oil for daily snacking, fasting vrat & kheer. Express delivery in Bangalore & India.",
     extraKeywords: [
@@ -230,7 +231,7 @@ const SEO_PRODUCT_OVERRIDES: Record<
     ],
   },
   "flavoured-makhana": {
-    title: "Buy Flavoured Makhana (90g Box) Online | 7 Gourmet Flavours - Crunchzilla",
+    title: "Buy Flavoured Makhana (90g Box) – Peri Peri, Pudina & 7 Flavours",
     description:
       "Buy Crunchzilla Artisanal Flavoured Makhana (90g Box) in 7 delicious flavours: Cream & Onion, Chatkara, Salt & Pepper, Peri Peri, Pudina, Tangy Cheese & Mix Masala. Zero palm oil, air-roasted crunch.",
     extraKeywords: [
@@ -263,7 +264,7 @@ const SEO_PRODUCT_OVERRIDES: Record<
     ],
   },
   "basmati-poha": {
-    title: "Buy Basmati Poha Online | Thin Flattened Chura Near Me - Crunchzilla",
+    title: "Buy Basmati Poha Online – Thin Flattened Bihar Chura",
     description:
       "Extra-thin aromatic Basmati Poha flattened gently from heritage grains. Ready in 5 minutes for morning breakfast and tea-time chivda. Express delivery nearby in Bangalore & India.",
     extraKeywords: [
@@ -287,7 +288,7 @@ const SEO_PRODUCT_OVERRIDES: Record<
     ],
   },
   "jaggery-cubes": {
-    title: "Buy Organic Desi Gur Online | Pure Sugarcane Jaggery Cubes Near Me - Crunchzilla",
+    title: "Buy Organic Desi Gud Online – Pure Sugarcane Jaggery Cubes",
     description:
       "Pure unrefined sugarcane jaggery cubes made without chemicals or artificial bleaching. Natural mineral-rich sweetener for tea and healthy desserts. Delivered nearby across India.",
     extraKeywords: [
@@ -436,6 +437,22 @@ export default async function ProductPage({ params }: PageProps) {
                     </p>
                   </div>
                 ))}
+              </div>
+
+              <div className="pt-4 border-t border-outline-variant flex flex-wrap items-center justify-center gap-2 text-label-sm">
+                <span className="font-semibold text-primary">Explore Nutrition &amp; Buying Guides:</span>
+                <Link href="/blog/what-is-makhana" className="rounded-full bg-pure-parchment border border-outline-variant px-3 py-1 text-on-surface-variant hover:border-primary hover:text-primary transition-colors">
+                  What Is Makhana?
+                </Link>
+                <Link href="/blog/benefits-and-nutrition-of-makhana" className="rounded-full bg-pure-parchment border border-outline-variant px-3 py-1 text-on-surface-variant hover:border-primary hover:text-primary transition-colors">
+                  Makhana Benefits &amp; Nutrition
+                </Link>
+                <Link href="/blog/peri-peri-makhana-vs-regular-makhana" className="rounded-full bg-pure-parchment border border-outline-variant px-3 py-1 text-on-surface-variant hover:border-primary hover:text-primary transition-colors">
+                  Peri Peri vs Regular Makhana
+                </Link>
+                <Link href="/blog/makhana-wholesale-bulk-buying-guide" className="rounded-full bg-pure-parchment border border-outline-variant px-3 py-1 text-on-surface-variant hover:border-primary hover:text-primary transition-colors">
+                  Makhana Wholesale &amp; Bulk Guide
+                </Link>
               </div>
             </div>
           </section>
