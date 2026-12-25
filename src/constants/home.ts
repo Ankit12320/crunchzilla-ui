@@ -80,3 +80,21 @@ export const TONE_SOFT_BG: Record<Tone, string> = {
   amber: "bg-warm-amber/10 text-warm-amber",
   forest: "bg-botanical-forest/10 text-botanical-forest",
 };
+
+export const CHRISTMAS_TILKUT_OFFER = {
+  badge: "Merry Christmas Special",
+  seasonTag: "Winter Festive Batch",
+  eyebrow: "Handcrafted in Gaya • Festive Gifting",
+  heading: "Christmas Gaya Tilkut Special",
+  subtitle:
+    "Celebrate winter warmth with hand-pounded roasted white sesame & pure organic gud (jaggery) Tilkut — freshly packed for Christmas gifting and family gatherings.",
+  imageAlt:
+    "Authentic handmade Gaya Tilkut stacked on a dark terracotta plate with roasted sesame seeds, organic jaggery chunks, pine sprigs, cinnamon, and warm Christmas lights",
+  imageCaptionTop: "Fresh Winter Batch",
+  imageCaptionBottom: "100% Pure Sesame & Gud",
+  perks: [
+    { icon: "eco", label: "Zero Refined Sugar & Preservatives" },
+    { icon: "local_shipping", label: "Free Delivery on Both Packs" },
+    { icon: "card_giftcard", label: "Perfect for Christmas Gifting" },
+  ],
+} as const;

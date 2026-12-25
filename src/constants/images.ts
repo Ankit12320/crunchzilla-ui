@@ -7,6 +7,7 @@ const brand = {
 
 const hero = {
   tilkut: "/images/hero/tilkut-hero.gif",
+  christmasTilkut: "/images/hero/christmas-tilkut-offer.jpg",
   makhanaChai: "/images/hero/makhana-chai.jpg",
   makhanaHeroAi: "/images/hero/makhana-hero-ai.jpg",
 } as const;

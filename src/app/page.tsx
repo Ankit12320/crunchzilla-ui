@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import TrustRibbon from "@/components/home/TrustRibbon";
+import ChristmasTilkutOffer from "@/components/home/ChristmasTilkutOffer";
 import MakhanaHeroSection from "@/components/home/MakhanaHeroSection";
 import ExploreMakhanaSection from "@/components/home/ExploreMakhanaSection";
 import HeroSection from "@/components/home/HeroSection";
@@ -93,6 +94,7 @@ export default async function Home() {
       <main className="relative flex w-full flex-col bg-surface">
         <CrackerAnimation />
         <TrustRibbon />
+        <ChristmasTilkutOffer products={products} />
         <HeroSection />
         <MakhanaHeroSection />
         <ExploreMakhanaSection />
