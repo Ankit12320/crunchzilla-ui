@@ -81,20 +81,76 @@ export const TONE_SOFT_BG: Record<Tone, string> = {
   forest: "bg-botanical-forest/10 text-botanical-forest",
 };
 
-export const CHRISTMAS_TILKUT_OFFER = {
-  badge: "Merry Christmas Special",
-  seasonTag: "Winter Festive Batch",
-  eyebrow: "Handcrafted in Gaya • Festive Gifting",
-  heading: "Christmas Gaya Tilkut Special",
-  subtitle:
-    "Celebrate winter warmth with hand-pounded roasted white sesame & pure organic gud (jaggery) Tilkut — freshly packed for Christmas gifting and family gatherings.",
-  imageAlt:
-    "Authentic handmade Gaya Tilkut stacked on a dark terracotta plate with roasted sesame seeds, organic jaggery chunks, pine sprigs, cinnamon, and warm Christmas lights",
-  imageCaptionTop: "Fresh Winter Batch",
-  imageCaptionBottom: "100% Pure Sesame & Gud",
-  perks: [
-    { icon: "eco", label: "Zero Refined Sugar & Preservatives" },
-    { icon: "local_shipping", label: "Free Delivery on Both Packs" },
-    { icon: "card_giftcard", label: "Perfect for Christmas Gifting" },
-  ],
-} as const;
+export const CHRISTMAS_OFFER_INTERVAL_MS = 10000;
+
+export const CHRISTMAS_OFFER_SLIDES = [
+  {
+    slug: "gaya-tilkut",
+    shortLabel: "Gaya Tilkut",
+    badge: "Merry Christmas Special",
+    seasonTag: "Winter Festive Batch",
+    eyebrow: "Handcrafted in Gaya • Festive Gifting",
+    greeting: "Merry Christmas from Crunchzilla",
+    heading: "Christmas Gaya Tilkut Special",
+    subtitle:
+      "Celebrate winter warmth with hand-pounded roasted white sesame & pure organic gud (jaggery) Tilkut — freshly packed for Christmas gifting and family gatherings.",
+    imageKey: "christmasTilkut",
+    imageAlt:
+      "Authentic handmade Gaya Tilkut stacked on a dark terracotta plate with roasted sesame seeds, organic jaggery chunks, pine sprigs, cinnamon, and warm Christmas lights",
+    imageCaptionTop: "Fresh Winter Batch",
+    imageCaptionBottom: "100% Pure Sesame & Gud",
+    perks: [
+      { icon: "eco", label: "Zero Refined Sugar & Preservatives" },
+      { icon: "local_shipping", label: "Free Delivery on Both Packs" },
+      { icon: "card_giftcard", label: "Perfect for Christmas Gifting" },
+    ],
+    whatsappMessage:
+      "Merry Christmas Crunchzilla! I would like to order the Christmas Special Gaya Tilkut (Handmade Gud).",
+  },
+  {
+    slug: "roasted-makhana",
+    shortLabel: "Mithila Makhana",
+    badge: "Christmas Superfood Pick",
+    seasonTag: "Jumbo 6+ HP Grade",
+    eyebrow: "Mithila Origin • Hand-Harvested",
+    greeting: "Merry Christmas from Crunchzilla",
+    heading: "Artisanal Mithila Makhana",
+    subtitle:
+      "Slow air-roasted jumbo 6+ HP lotus pops crafted with zero palm oil — light, crunchy, and protein-rich for guilt-free winter tea-time snacking and gifting.",
+    imageKey: "makhanaHeroAi",
+    imageAlt:
+      "Jumbo snow-white roasted Mithila Makhana foxnuts served in a handcrafted wooden bowl",
+    imageCaptionTop: "100% Air Roasted",
+    imageCaptionBottom: "16g Protein / 100g",
+    perks: [
+      { icon: "verified", label: "Jumbo 6-Suta Hand-Picked Grade" },
+      { icon: "local_fire_department", label: "Zero Palm Oil & Gluten-Free" },
+      { icon: "local_shipping", label: "Free Delivery on Both Packs" },
+    ],
+    whatsappMessage:
+      "Merry Christmas Crunchzilla! I would like to order Artisanal Super Premium Makhana 6+ HP.",
+  },
+  {
+    slug: "katarni-chura",
+    shortLabel: "Katarni Chura",
+    badge: "Festive Heritage Grain",
+    seasonTag: "Bhagalpur GI Tagged",
+    eyebrow: "Bhagalpur Heritage • Aromatic Chura",
+    greeting: "Merry Christmas from Crunchzilla",
+    heading: "Artisanal Katarni Chura",
+    subtitle:
+      "Indigenous GI-tagged Katarni flattened rice known for its natural aroma and feather-soft bite — perfect for traditional Dahi-Chura breakfasts and winter snacks.",
+    imageKey: "katarniChura",
+    imageAlt:
+      "Crunchzilla fresh sealed packs of authentic aromatic Katarni Chura from Bhagalpur",
+    imageCaptionTop: "GI Tagged Aroma",
+    imageCaptionBottom: "Naturally Flattened Rice",
+    perks: [
+      { icon: "verified", label: "Authentic Bhagalpur Katarni Grain" },
+      { icon: "eco", label: "Chemical-Free & Unpolished" },
+      { icon: "inventory_2", label: "Freshly Sealed for Crispness" },
+    ],
+    whatsappMessage:
+      "Merry Christmas Crunchzilla! I would like to order Artisanal Katarni Chura.",
+  },
+] as const;

@@ -228,6 +228,27 @@
   animation: windowModalPop 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+@keyframes slideProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@utility animate-slide-progress {
+  transform-origin: left center;
+  animation: slideProgress 10s linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-slide-progress {
+    animation: none !important;
+    transform: scaleX(1) !important;
+  }
+}
+
 @utility window-frame {
   background: #fcfaf6;
   border: 1px solid rgba(144, 63, 0, 0.1);
