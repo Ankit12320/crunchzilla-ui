@@ -112,8 +112,8 @@ const MAKHANA_GRADES: MakhanaGrade[] = [
     purity: "Culinary & Kheer Special",
     rating: 4.8,
     reviewCount: 54,
-    image: IMAGES.hero.makhanaChai,
-    imageAlt: "Crunchzilla 4+ HP Normal culinary Makhana paired with traditional Indian tea",
+    image: IMAGES.products.makhana,
+    imageAlt: "Crunchzilla 4+ HP Normal culinary Mithila Makhana pouches",
     variants: [
       {
         id: "500g",

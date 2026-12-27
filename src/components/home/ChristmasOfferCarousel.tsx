@@ -17,7 +17,7 @@ import type { CatalogProduct } from "@/types/catalog";
 
 const SLIDE_IMAGES = {
   christmasTilkut: IMAGES.hero.christmasTilkut,
-  makhanaHeroAi: IMAGES.hero.makhanaHeroAi,
+  makhanaPackets: IMAGES.products.makhanaPackets,
   katarniChura: IMAGES.pantry.sesameSeeds,
 } as const;
 

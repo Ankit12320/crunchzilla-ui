@@ -142,8 +142,8 @@ export default function HeroSection() {
             <div className="absolute top-[42%] -left-6 hidden w-48 -translate-y-1/2 rounded-[12px] bg-pure-parchment p-2 shadow-[0_12px_28px_rgba(31,46,74,0.14)] border border-outline-variant sm:-left-10 sm:block sm:w-56 transition-all duration-300 hover:scale-105">
               <div className="relative h-28 overflow-hidden rounded-[8px] bg-surface-container">
                 <Image
-                  src={IMAGES.hero.makhanaChai}
-                  alt="Makhana and chai snack pairing"
+                  src={IMAGES.products.makhanaPackets}
+                  alt="Crunchzilla authentic Mithila Makhana pouches and bowl"
                   fill
                   sizes="224px"
                   className="object-cover"

@@ -14,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: currentDate,
       changeFrequency: "daily",
       priority: 1.0,
-      images: [`${SITE.url}${IMAGES.hero.makhanaHeroAi}`, `${SITE.url}${IMAGES.brand.logo}`],
+      images: [`${SITE.url}${IMAGES.products.makhanaPackets}`, `${SITE.url}${IMAGES.brand.logo}`],
     },
     {
       url: `${SITE.url}/shop`,

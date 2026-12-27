@@ -102,10 +102,10 @@ export default function MakhanaHeroSection() {
             <div className="p-2 sm:p-2.5 bg-pure-parchment">
               <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden rounded-[10px] bg-surface-container">
                 <Image
-                  src={IMAGES.hero.makhanaHeroAi}
-                  alt="Premium natural Makhana from Crunchzilla"
+                  src={IMAGES.products.makhanaPackets}
+                  alt="Crunchzilla authentic Mithila Makhana pouches served with a fresh plate and bowl of foxnuts"
                   fill
-                  priority
+                  preload
                   sizes="(min-width: 1280px) 1024px, (min-width: 1024px) 90vw, 100vw"
                   className="object-cover object-center transition-transform duration-1000 ease-out group-hover:scale-[1.03]"
                 />

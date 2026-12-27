@@ -23,8 +23,8 @@
       "avatar": "/images/brand/logo.png"
     },
     "category": "Makhana Guide",
-    "image": "/images/hero/makhana-hero-ai.jpg",
-    "imageAlt": "Fresh premium white popped Makhana fox nuts in artisanal wooden bowl",
+    "image": "/images/products/makhana-packets-bowl.jpg",
+    "imageAlt": "Crunchzilla authentic Mithila Makhana pouches served with a bowl and plate of fresh fox nuts",
     "tableOfContents": [
       { "id": "what-is-makhana", "title": "1. What Exactly is Makhana?" },
       { "id": "mithila-harvesting", "title": "2. The Ancient Mithila Harvest Tradition" },
@@ -301,8 +301,8 @@
       "avatar": "/images/brand/logo.png"
     },
     "category": "Healthy Snacking",
-    "image": "/images/hero/makhana-chai.jpg",
-    "imageAlt": "Crunchzilla gourmet flavoured Makhana served in traditional rustic ceramic bowls",
+    "image": "/images/products/makhana.jpg",
+    "imageAlt": "Crunchzilla authentic roasted Mithila Makhana product pouches",
     "tableOfContents": [
       { "id": "flavour-profile", "title": "1. Flavour Profile & Taste Experience" },
       { "id": "nutrition-comparison", "title": "2. Nutrition & Calorie Comparison" },

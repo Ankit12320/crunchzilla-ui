@@ -66,6 +66,6 @@ export const IMAGES = {
   about: {
     heroSeeds: hero.tilkut,
     tilkutCraft: pantry.sesameSeeds,
-    makhanaBowl: hero.makhanaChai,
+    makhanaBowl: products.makhanaPackets,
   },
 } as const;

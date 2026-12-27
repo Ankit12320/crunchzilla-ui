@@ -16,8 +16,8 @@ export default function MakhanaSpotlight() {
             <div className="relative overflow-hidden rounded-[12px] bg-pure-parchment p-2 shadow-lg border border-white/15">
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[8px] bg-surface-container">
                 <Image
-                  src={IMAGES.hero.makhanaChai}
-                  alt="Makhana foxnuts served alongside hot Indian spiced chai"
+                  src={IMAGES.products.makhanaPackets}
+                  alt="Crunchzilla Mithila Makhana pouches with fresh plate and bowl of foxnuts"
                   fill
                   sizes="(min-width: 1024px) 50vw, 100vw"
                   className="object-cover transition-transform duration-700 hover:scale-105"

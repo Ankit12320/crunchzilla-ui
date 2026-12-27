@@ -55,8 +55,7 @@
     "imageAlt": "Crunchzilla Artisanal Super Premium Makhana 6+ HP foxnuts",
     "images": [
       "/images/products/makhana.jpg",
-      "/images/products/makhana-packets-bowl.jpg",
-      "/images/hero/makhana-chai.jpg"
+      "/images/products/makhana-packets-bowl.jpg"
     ],
     "primaryBadge": {
       "icon": "eco",
@@ -99,8 +98,7 @@
     "imageAlt": "Crunchzilla Artisanal Premium Makhana 5+ HP Mithila foxnuts",
     "images": [
       "/images/products/makhana-packets-bowl.jpg",
-      "/images/products/makhana.jpg",
-      "/images/hero/makhana-hero-ai.jpg"
+      "/images/products/makhana.jpg"
     ],
     "primaryBadge": {
       "icon": "eco",
@@ -142,8 +140,7 @@
     "imageAlt": "Crunchzilla Artisanal Normal Makhana 4+ HP Mithila foxnuts",
     "images": [
       "/images/products/makhana.jpg",
-      "/images/products/makhana-packets-bowl.jpg",
-      "/images/hero/makhana-chai.jpg"
+      "/images/products/makhana-packets-bowl.jpg"
     ],
     "primaryBadge": {
       "icon": "eco",

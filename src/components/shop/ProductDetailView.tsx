@@ -149,7 +149,6 @@ const DEFAULT_PRODUCT_GALLERIES: Record<string, string[]> = {
   "roasted-makhana": [
     "/images/products/makhana.jpg",
     "/images/products/makhana-packets-bowl.jpg",
-    "/images/hero/makhana-chai.jpg",
   ],
   "flavoured-makhana": [
     "/images/products/flavoured-makhana-jars.jpg",

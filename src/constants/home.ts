@@ -117,9 +117,9 @@ export const CHRISTMAS_OFFER_SLIDES = [
     heading: "Artisanal Mithila Makhana",
     subtitle:
       "Slow air-roasted jumbo 6+ HP lotus pops crafted with zero palm oil — light, crunchy, and protein-rich for guilt-free winter tea-time snacking and gifting.",
-    imageKey: "makhanaHeroAi",
+    imageKey: "makhanaPackets",
     imageAlt:
-      "Jumbo snow-white roasted Mithila Makhana foxnuts served in a handcrafted wooden bowl",
+      "Crunchzilla real Mithila Makhana foxnuts pouches served alongside a plate and bowl of jumbo lotus pops",
     imageCaptionTop: "100% Air Roasted",
     imageCaptionBottom: "16g Protein / 100g",
     perks: [
